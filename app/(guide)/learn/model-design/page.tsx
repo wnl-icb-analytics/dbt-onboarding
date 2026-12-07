@@ -267,6 +267,21 @@ export default function Page() {
 
       <AsthmaLayers />
 
+      <p>
+        Read left to right, the diagram follows what dbt calls the arc from{" "}
+        <em>source-conformed</em> to <em>business-conformed</em> data. On the
+        left, tables are shaped by the systems that supplied them: GP records,
+        in the form the source sends. On the right, they&apos;re shaped by
+        definitions the organisation agreed, such as a register or a dashboard.
+        Each layer moves the data one step along that arc, and each builds into
+        its own Snowflake database. dbt describes the arc in its guide to{" "}
+        <a href="https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview">
+          how they structure dbt projects
+        </a>
+        , and the <Link href="/learn/data-layers">data layers</Link> lesson
+        quotes it.
+      </p>
+
       <h3>Staging cleans each source once, for every use</h3>
       <p>
         <code>stg_olids_observation</code> and{" "}
