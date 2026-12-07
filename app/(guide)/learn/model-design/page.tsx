@@ -62,12 +62,29 @@ export default function Page() {
         dig it out of a dashboard query, or write their own and hope it matches.
       </p>
 
-      <h3>Slow definitions, fast products</h3>
+      <h3>Why it works: an asymmetry between rates of change</h3>
       <p>
-        Layering works because of an asymmetry between rates of change. The
-        definitions at the bottom of
-        the stack change rarely, and many things depend on them. The products at
-        the top change often, and almost nothing depends on them.
+        The alternative is to split the work into layers: models that prepare
+        evidence, models that define concepts, and models that assemble
+        products. The reason layering works is an asymmetry between rates of
+        change. The
+        parts of an analytical product don&apos;t change at the same speed, and
+        the slowest parts are the ones everything else depends on.
+      </p>
+      <p>
+        Take the asthma dashboard. The register definition changes when
+        clinical guidance or QOF business rules change, usually once a year.
+        The SABA codes behind the prescribing measures change with every SNOMED
+        release, every few weeks, while the measures themselves only change when
+        prescribing guidance does. Ethnicity and practice rules hardly change at
+        all. The dashboard changes whenever its users ask for something, which
+        can be every few weeks.
+      </p>
+      <ChangeCadence />
+      <p>
+        The speeds line up with how much depends on each part. The register
+        changes about once a year, and every product that counts asthma relies
+        on it. The dashboard changes every few weeks, and nothing relies on it.
       </p>
       <table>
         <thead>
@@ -106,45 +123,33 @@ export default function Page() {
         </tbody>
       </table>
       <p>
-        Layering lines these up: the things that change least carry the most
-        dependents, and the things that change most carry the fewest. Mix them
-        in one place and every fast change has to pass through a slow
-        definition. Either each dashboard tweak gets the review a clinical
-        definition deserves, which is slow, or it gets the review a dashboard
-        tweak deserves, which is risky.
+        Layering uses that asymmetry. Slow definitions sit underneath, fast
+        products are built on top, and dependencies only point downwards: the
+        dashboard depends on the register, never the reverse. Each kind of
+        change then stays where it belongs.
       </p>
+      <ul>
+        <li>
+          <strong>A fast change stays at the top.</strong> When the
+          dashboard&apos;s users ask for a PCN breakdown and a six-month view of
+          SABA prescribing, only the dashboard model changes. The register
+          isn&apos;t touched, so nobody has to check the clinical definition
+          again.
+        </li>
+        <li>
+          <strong>A slow change is made once, at the bottom.</strong> When the
+          QOF rules change, the register is updated in{" "}
+          <code>fct_person_asthma_register</code> and every product that uses it
+          picks up the change. Nobody has to find the rule inside each dashboard
+          query.
+        </li>
+      </ul>
       <p>
-        The asthma dashboard shows the gap. The register definition changes when
-        clinical guidance or QOF business rules change, usually once a year. The
-        SABA codes behind the prescribing measures change with every SNOMED
-        release, every few weeks, while the measures themselves only change when
-        prescribing guidance does. Ethnicity and practice describe the people in
-        those facts, and the rules that derive them hardly change at all. The
-        dashboard changes whenever its users ask for something, which can be
-        every few weeks.
-      </p>
-      <ChangeCadence />
-      <p>
-        Put all of that in one query and everything moves at the pace of the
-        fastest part. Say the dashboard&apos;s users ask for a PCN breakdown and
-        a six-month view of SABA prescribing. In a single query, that edit sits
-        next to the register logic, so a presentation change carries the risk of
-        altering who&apos;s on the register, and a reviewer has to check the
-        clinical definition again. With the concepts separated, only the
-        dashboard model changes. The register isn&apos;t touched.
-      </p>
-      <p>
-        The same works in reverse. When the QOF rules change, the register is
-        updated once, in <code>fct_person_asthma_register</code>, and every
-        product that uses it picks up the change. Nobody has to find the rule
-        inside each dashboard query.
-      </p>
-      <p>
-        So the layers follow how often things change. Slow definitions sit
-        underneath, and fast products are built on top of them. Dependencies
-        point one way: the dashboard depends on the register, never the reverse.
-        A fast change can&apos;t disturb a slow definition, and a slow change
-        reaches every product that uses it.
+        Without the layers, the asymmetry works against you. In one query,
+        every fast change passes through the slow definition, so everything
+        moves at the pace of the fastest part. Either each dashboard tweak gets
+        the review a clinical definition deserves, which is slow, or it gets the
+        review a dashboard tweak deserves, which is risky.
       </p>
       <p>
         Code sets look like an exception, since they change fastest of all. But
@@ -153,8 +158,7 @@ export default function Page() {
       </p>
       <p>
         If everything changed at the same speed, separating it would buy much
-        less. The asymmetry between rates of change is what makes the
-        separation worth its extra models.
+        less. The asymmetry is what makes the separation worth its extra models.
       </p>
 
       <AsthmaLayers />
