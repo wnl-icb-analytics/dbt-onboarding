@@ -52,9 +52,10 @@ export default function Page() {
 
       <h2>Worked example: the models behind an asthma dashboard</h2>
       <p>
-        A ticket asks for an asthma dashboard: people on the register, recent
-        asthma management, prescribing measures, demographic breakdowns and
-        practice context. The{" "}
+        Imagine a ticket asking for an asthma dashboard: people on the
+        register, recent asthma management, prescribing measures, demographic
+        breakdowns and practice context. The dashboard is hypothetical, but the
+        models it would draw on are real ones from the project. The{" "}
         <Link href="/learn/finding-models">Finding models</Link> lesson follows
         the same scenario from the point of view of someone looking for these
         models. This lesson looks at why they&apos;re built the way they are.
