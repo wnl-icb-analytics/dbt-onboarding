@@ -543,8 +543,8 @@ export default function Page() {
         documents to explain how its models fit together. Each table&apos;s
         name, primary key and short YAML description, plus a look at the rows
         themselves, should be enough. If a
-        model needs pages of explanation, the design usually isn&apos;t clear
-        yet.
+        model, or a family of models, needs pages of explanation, the design
+        usually isn&apos;t clear yet.
       </p>
 
       <h3 id="population-time-and-grain-define-one-row">
