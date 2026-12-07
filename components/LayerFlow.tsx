@@ -152,7 +152,7 @@ export function AsthmaLayers() {
 export function SusLayers() {
   return (
     <LayerFlow
-      label="SUS admitted care in four layers: staged spells and episodes become one encounter model, which feeds a spell-grain reporting table and, through a person-level activity summary, the complex adults cohort; POD groups join with the other labels, and the spell mart feeds a monthly activity report"
+      label="SUS admitted care in four layers: staged spells and episodes become one encounter model, which feeds a spell-grain reporting table and, through a person-level activity summary, the complex adults cohort; POD groups join with the other labels; the spell mart feeds a monthly activity report, and a complex adults dashboard combines the cohort, its spells and demographics"
       caption="simplified · dashed = illustrative, not yet built"
       columns={[
         STAGE_COL,
@@ -167,8 +167,10 @@ export function SusLayers() {
         { id: "int", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 1, y: 110, color: MODELLING },
         { id: "seg", label: "int_segmentation_acute_activity", grain: "one row per person, last 12 months", col: 1, y: 270, color: MODELLING },
         { id: "obt", label: "obt_encounter_apc", grain: "one row per spell · wide mart", col: 2, y: 110, color: REPORTING },
+        { id: "demo", label: "dim_person_demographics", grain: "one row per person", col: 2, y: 190, color: REPORTING },
         { id: "cx", label: "fct_person_complex_adults", grain: "one row per cohort member", col: 2, y: 270, color: REPORTING },
         { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 110, color: PUBLISHED, illustrative: true },
+        { id: "cxd", label: "complex_adults_dashboard_base", grain: "cohort members, their spells and context", col: 3, y: 270, color: PUBLISHED, illustrative: true },
       ]}
       edges={[
         ["spell", "int"],
@@ -178,6 +180,9 @@ export function SusLayers() {
         ["int", "seg"],
         ["seg", "cx"],
         ["obt", "rpt"],
+        ["obt", "cxd"],
+        ["demo", "cxd"],
+        ["cx", "cxd"],
       ]}
     />
   );

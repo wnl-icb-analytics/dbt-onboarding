@@ -457,6 +457,24 @@ export default function Page() {
         and activity per person for population health.
       </p>
       <p>
+        A product can then combine the branches. A complex adults dashboard,{" "}
+        <code>complex_adults_dashboard_base</code> in the diagram, could take
+        the cohort from <code>fct_person_complex_adults</code>, each
+        member&apos;s admissions from <code>obt_encounter_apc</code> and their
+        age, practice and deprivation from{" "}
+        <code>dim_person_demographics</code>. It joins three shared models and
+        defines nothing new. The cohort, the spell and the demographics are all
+        owned further down, so the dashboard model stays thin, and a change to
+        any of them reaches it on the next run.
+      </p>
+      <p>
+        Its grain needs a decision, though. The cohort has one row per person
+        and the spells have one row per spell, so joining them gives one row per
+        spell for each cohort member, and people with no admissions disappear
+        unless the join keeps them. The product decides which shape the
+        dashboard needs, and its description says which one it chose.
+      </p>
+      <p>
         SUS also arrives with a lag, so the latest weeks undercount. Any model
         that counts activity over a window should say which window it uses.
         The description of <code>int_segmentation_acute_activity</code> does:
