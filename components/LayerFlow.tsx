@@ -1,3 +1,5 @@
+import { Expandable } from "@/components/Expandable";
+
 type Node = {
   id: string;
   label: string;
@@ -52,55 +54,57 @@ function LayerFlow({
   const height = Math.max(...nodes.map((n) => n.y)) + H + 24;
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-paper-warm/50">
-      <svg viewBox={`0 0 1120 ${height}`} className="w-full" role="img" aria-label={label}>
-        {columns.map((c, i) => (
-          <g key={c.title}>
-            <text x={COL_X[i]} y={26} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
-              {c.title}
-            </text>
-            <text x={COL_X[i]} y={44} fontSize="11" fill="var(--ink-faint)" fontFamily="var(--font-mono-jb), monospace">
-              {c.sub}
-            </text>
-          </g>
-        ))}
-        {edges.map(([f, t, proposed]) => {
-          const a = nodes.find((n) => n.id === f)!;
-          const b = nodes.find((n) => n.id === t)!;
-          return (
-            <path
-              key={`${f}-${t}`}
-              d={edgePath(a, b)}
-              fill="none"
-              stroke="var(--ink-faint)"
-              strokeWidth="1.5"
-              strokeDasharray={proposed ? "5 3" : undefined}
-            />
-          );
-        })}
-        {nodes.map((n) => (
-          <g key={n.id}>
-            <rect
-              x={COL_X[n.col]}
-              y={n.y}
-              width={W}
-              height={H}
-              rx={9}
-              fill="var(--paper)"
-              stroke={n.color}
-              strokeWidth={1.8}
-              strokeDasharray={n.illustrative ? "5 3" : undefined}
-            />
-            <text x={COL_X[n.col] + 12} y={n.y + 19} fontSize="11" fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
-              {n.label}
-            </text>
-            <text x={COL_X[n.col] + 12} y={n.y + 35} fontSize="10.5" fill="var(--ink-soft)">
-              {n.grain}
-            </text>
-          </g>
-        ))}
-      </svg>
+      <Expandable label={label}>
+        <svg viewBox={`0 0 1120 ${height}`} className="w-full" role="img" aria-label={label}>
+          {columns.map((c, i) => (
+            <g key={c.title}>
+              <text x={COL_X[i]} y={26} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
+                {c.title}
+              </text>
+              <text x={COL_X[i]} y={44} fontSize="11" fill="var(--ink-faint)" fontFamily="var(--font-mono-jb), monospace">
+                {c.sub}
+              </text>
+            </g>
+          ))}
+          {edges.map(([f, t, proposed]) => {
+            const a = nodes.find((n) => n.id === f)!;
+            const b = nodes.find((n) => n.id === t)!;
+            return (
+              <path
+                key={`${f}-${t}`}
+                d={edgePath(a, b)}
+                fill="none"
+                stroke="var(--ink-faint)"
+                strokeWidth="1.5"
+                strokeDasharray={proposed ? "5 3" : undefined}
+              />
+            );
+          })}
+          {nodes.map((n) => (
+            <g key={n.id}>
+              <rect
+                x={COL_X[n.col]}
+                y={n.y}
+                width={W}
+                height={H}
+                rx={9}
+                fill="var(--paper)"
+                stroke={n.color}
+                strokeWidth={1.8}
+                strokeDasharray={n.illustrative ? "5 3" : undefined}
+              />
+              <text x={COL_X[n.col] + 12} y={n.y + 19} fontSize="11" fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
+                {n.label}
+              </text>
+              <text x={COL_X[n.col] + 12} y={n.y + 35} fontSize="10.5" fill="var(--ink-soft)">
+                {n.grain}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </Expandable>
       <figcaption className="border-t border-line px-4 py-2 text-center font-mono text-[11px] text-ink-faint">
-        {caption}
+        {caption} · click to expand
       </figcaption>
     </figure>
   );
