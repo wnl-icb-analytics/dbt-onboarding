@@ -257,3 +257,77 @@ export function FourStates() {
     </Frame>
   );
 }
+
+type Box = { label: string; x: number; y: number; w: number; strong?: boolean };
+
+function Schema({ boxes, links, color }: { boxes: Box[]; links: [number, number][]; color: string }) {
+  const h = 26;
+  const mid = (b: Box) => [b.x + b.w / 2, b.y + h / 2];
+  return (
+    <svg viewBox="0 0 300 210" className="w-full" aria-hidden>
+      {links.map(([a, b]) => {
+        const [x1, y1] = mid(boxes[a]);
+        const [x2, y2] = mid(boxes[b]);
+        return <line key={`${a}-${b}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ink-faint)" strokeWidth="1.2" />;
+      })}
+      {boxes.map((b) => (
+        <g key={b.label}>
+          <rect x={b.x} y={b.y} width={b.w} height={h} rx={6} fill="var(--paper)" stroke={color} strokeWidth={b.strong ? 2.4 : 1.4} />
+          <text x={b.x + b.w / 2} y={b.y + 17} textAnchor="middle" fontSize="10" fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
+            {b.label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** the same appointments in an application database and in a star schema */
+export function SchemaShapes() {
+  const normalised: Box[] = [
+    { label: "appointment", x: 105, y: 92, w: 90, strong: true },
+    { label: "slot", x: 20, y: 40, w: 60 },
+    { label: "session", x: 10, y: 100, w: 70 },
+    { label: "clinician", x: 20, y: 160, w: 70 },
+    { label: "status", x: 120, y: 20, w: 60 },
+    { label: "patient", x: 215, y: 40, w: 70 },
+    { label: "address", x: 215, y: 100, w: 70 },
+    { label: "practice", x: 215, y: 160, w: 70 },
+    { label: "appt_type", x: 110, y: 170, w: 80 },
+  ];
+  const normalisedLinks: [number, number][] = [
+    [0, 1], [1, 2], [2, 3], [0, 4], [0, 5], [5, 6], [5, 7], [0, 8], [2, 7],
+  ];
+  const star: Box[] = [
+    { label: "fct_appointment", x: 85, y: 92, w: 130, strong: true },
+    { label: "dim_person", x: 20, y: 25, w: 90 },
+    { label: "dim_practice", x: 190, y: 25, w: 95 },
+    { label: "dim_date", x: 20, y: 160, w: 90 },
+    { label: "dim_clinician", x: 185, y: 160, w: 100 },
+  ];
+  const starLinks: [number, number][] = [[0, 1], [0, 2], [0, 3], [0, 4]];
+
+  return (
+    <Frame
+      kicker="Built for updates · built for questions"
+      title="The same appointments, shaped for an application and for analysis."
+      accent="var(--color-layer-modelling)"
+      caption="Left: each value is stored once, so a question about appointments by practice walks a chain of joins. Right: one fact surrounded by dimensions. Every question picks the fact and slices it."
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <p className="!my-0 font-display text-[10px] font-extrabold uppercase tracking-[0.14em] !text-ink-faint">
+            Application database
+          </p>
+          <Schema boxes={normalised} links={normalisedLinks} color="var(--layer-raw)" />
+        </div>
+        <div>
+          <p className="!my-0 font-display text-[10px] font-extrabold uppercase tracking-[0.14em] !text-layer-modelling">
+            Dimensional model
+          </p>
+          <Schema boxes={star} links={starLinks} color="var(--layer-modelling)" />
+        </div>
+      </div>
+    </Frame>
+  );
+}

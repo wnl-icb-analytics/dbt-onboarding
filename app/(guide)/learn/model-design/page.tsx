@@ -11,6 +11,7 @@ import { ChangeCadence } from "@/components/ChangeCadence";
 import {
   FourStates,
   PopulationNesting,
+  SchemaShapes,
   ScopeLevels,
   TimeBasisTimeline,
 } from "@/components/ModelDesignDiagrams";
@@ -517,32 +518,57 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         ever-changing user questions.
       </LessonQuote>
       <p>
-        Kimball wrote this in 1997, arguing against using entity-relationship
-        designs for reporting. Those designs come from application databases,
-        such as the one behind a GP clinical system. They split data into many
-        small tables so that each value is stored once, which keeps thousands of
-        small updates fast and consistent. An analytical warehouse has the
-        opposite workload: data arrives in batches, and queries read across
-        millions of rows at once. Answering a simple question from a design
-        built for updates means knowing how to join a dozen tables.
-        Kimball&apos;s answer was to shape warehouse tables for the people
-        reading them, with a few facts surrounded by descriptive dimensions.
+        Kimball wrote this in 1997, when reporting often ran against designs
+        copied from application databases, such as the one behind a GP clinical
+        system. Those designs split data into many small tables so that each
+        value is stored once, which keeps thousands of small updates fast and
+        consistent. An analytical warehouse has the opposite workload: data
+        arrives in batches, and queries read across millions of rows at once.
+        Answering a simple question from a design built for updates means
+        knowing how to join a dozen tables.
+      </p>
+
+      <SchemaShapes />
+
+      <p>His argument has two halves.</p>
+      <ul>
+        <li>
+          <strong>Understandability.</strong> In a dimensional model, every
+          question has the same shape. Pick a fact, such as appointments or
+          register membership, then slice it by any dimension, such as practice,
+          age band or ethnicity. People learn that shape once.
+        </li>
+        <li>
+          <strong>Performance.</strong> A query joins one fact table to a few
+          small dimensions. Databases of the time could run that quickly, where
+          a dozen-table join was slow.
+        </li>
+      </ul>
+      <p>
+        &quot;Ever-changing user questions&quot; is the point of both. A new
+        question usually needs a new combination of facts and dimensions that
+        already exist, not a new table. Nobody has to predict next year&apos;s
+        questions when the tables are built.
       </p>
       <p>
-        &quot;Only viable&quot; overstates it, but his two goals still hold.
-        People should be able to understand the tables, and queries should run
-        fast. Wide marts aim at the same two goals and go one step further: dbt
-        makes the fact-to-dimension joins in advance, because a modern
-        warehouse stores the repeated values cheaply.
+        &quot;Only viable&quot; overstates it. Kimball was making the case
+        against the main alternative of his day, and other designs, such as Data
+        Vault, are in use now. But the two goals still hold: people should
+        understand the tables, and queries should run fast.
+      </p>
+      <p>
+        What has changed is the cost of meeting them. In 1997, storage was
+        expensive, which was one reason to keep descriptive values in separate
+        dimension tables and join them at query time, instead of copying them
+        onto every fact row. Modern warehouses store data by column and
+        compress repeated values, so copying a practice name onto a million rows
+        costs little. Joins still cost compute, and they&apos;re where analysts
+        make mistakes, because a join on the wrong key can multiply rows. So wide
+        marts keep Kimball&apos;s facts and dimensions as the design, and dbt
+        makes the routine joins in advance, in reviewed code.
       </p>
 
       <MartShapeCompare />
-
-      <p>
-        Columnar storage makes repeated descriptive values fairly cheap.
-        Repeated joins cost compute and can multiply rows. Making the common
-        joins in dbt keeps those decisions in reviewed code.
-      </p>
       <p>
         A join is only safe if the side you&apos;re joining in has one row per
         key. A selected ethnicity has one result per person, so it can go
