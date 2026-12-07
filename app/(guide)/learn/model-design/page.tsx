@@ -6,6 +6,14 @@ import { Quiz } from "@/components/Quiz";
 import { Callout } from "@/components/Callout";
 import { LessonQuote } from "@/components/LessonQuote";
 import { MartShapeCompare } from "@/components/MartShapeCompare";
+import { AsthmaLayers, SusLayers } from "@/components/LayerFlow";
+import {
+  FourStates,
+  PopulationNesting,
+  SchemaShapes,
+  ScopeLevels,
+  TimeBasisTimeline,
+} from "@/components/ModelDesignDiagrams";
 
 export const metadata: Metadata = { title: "Designing models" };
 
@@ -19,47 +27,19 @@ export default function Page() {
       lede="Designing a model means deciding what its rows represent and which model owns each rule behind them. Done well, each definition lives in one place you can change, and analysts get tables they can use without rebuilding the joins themselves."
       minutes={30}
     >
-      <h2>Design decides which model owns each definition</h2>
+      <h2>Start from what the project is still missing</h2>
       <p>
-        Model design is deciding which model owns each definition, and what
-        anyone using that model can rely on. When it&apos;s done well, three
-        things are true. A reader can say what one row means. A developer can
-        change one definition without reading unrelated SQL. An analyst gets
-        data in a shape they can use straight away.
+        While you&apos;re getting to know the project, it can help to write
+        down what the existing models don&apos;t do yet before you add any
+        files. It might be a new time window, a clinical measure nobody has
+        built, or a new way for a product to combine models that already exist.
+        Once you know the models well, you&apos;ll do this in your head.
       </p>
       <p>
-        Design comes after two other steps. You know what the request needs, and
-        discovery has shown what the project already has. What&apos;s left is
-        the gap. Here&apos;s a test worth running before you write anything. Can
-        someone describe one person who should be in the population and one who
-        shouldn&apos;t? If not, the population isn&apos;t ready to become SQL,
-        and no amount of modelling will fix a definition nobody has agreed.
-      </p>
-      <p>
-        Boundaries are a balancing act. Put everything in one model and the
-        output is convenient, but one file now hides several jobs. Split out
-        every expression and you get a deep DAG of fragments nobody wants to
-        touch. Aim for a boundary around one coherent concept, one grain or one
-        reason to change. Then let the mart pull those settled pieces together
-        generously.
-      </p>
-      <p>
-        If several models depend on a business definition, it needs one owner.
-        Don&apos;t copy a maintained provider list, code set, threshold or date
-        rule into each model&apos;s SQL. Shared data goes in a shared model that
-        others join to. Reused SQL logic goes in a macro. A project variable is
-        only for a value supplied per run or per environment. And if a value
-        defines one model&apos;s concept, keep it in that model, even if it
-        might change one day. Moving a local literal into its own DAG node adds
-        a hop and buys you nothing.
-      </p>
-
-      <h3>Start from what the project is still missing</h3>
-      <p>
-        Before you add any files, write down the decision the existing models
-        don&apos;t yet make. That might be a new time window, a clinical measure
-        nobody has built yet, or the way a product combines models that already
-        exist.
+        A quick check is also worth doing early on: can someone describe one
+        person who should be in the population and one who shouldn&apos;t? If
+        not, the population probably isn&apos;t ready to become SQL. Modelling
+        can&apos;t fix a definition nobody has agreed.
       </p>
       <p>
         Say a waiting-list dashboard needs a new provider summary, and the
@@ -70,13 +50,463 @@ export default function Page() {
         everyone else treats as the shared definition.
       </p>
 
-      <h2>A reusable model documents what you can rely on</h2>
+      <h2>Worked example: the models behind an asthma dashboard</h2>
       <p>
-        A model&apos;s contract is what its documentation promises about its
-        rows. It says which records can appear, when each claim holds, and what
-        happens when you join the model to something else. Someone using a
-        model shouldn&apos;t need to read every line of its SQL to understand
-        it, and a recognisable name won&apos;t get them there.
+        Imagine a ticket asking for an asthma dashboard: people on the
+        register, recent asthma management, prescribing measures, demographic
+        breakdowns and practice context. The dashboard is hypothetical, but the
+        models it would draw on are real ones from the project. The{" "}
+        <Link href="/learn/finding-models">Finding models</Link> lesson follows
+        the same scenario from the point of view of someone looking for these
+        models. This lesson looks at why they&apos;re built the way they are.
+      </p>
+      <p>
+        The quickest route is a single query or model that reaches into clinical
+        records, medication orders and registration data and returns exactly
+        those columns. It would close the ticket. The cost comes later. If the
+        register&apos;s rules are written inside that query, that&apos;s the only
+        place they exist. The next person who needs the asthma register has to
+        dig it out of a dashboard query, or write their own and hope it matches.
+      </p>
+
+      <h3>Why it works: an asymmetry between rates of change</h3>
+      <p>
+        The alternative is to split the work into layers: models that prepare
+        evidence, models that define concepts, and models that assemble
+        products. The reason layering works is an asymmetry between rates of
+        change. The
+        parts of an analytical product don&apos;t change at the same speed, and
+        the slowest parts are the ones everything else depends on.
+      </p>
+      <p>Take the parts of the asthma dashboard:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Changes when</th>
+            <th>How often</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SABA codes</td>
+            <td>A new SNOMED release</td>
+            <td>Every few weeks</td>
+          </tr>
+          <tr>
+            <td>Dashboard layout and filters</td>
+            <td>Its users ask for something</td>
+            <td>Constantly while it&apos;s built, then rarely</td>
+          </tr>
+          <tr>
+            <td>Prescribing measures</td>
+            <td>Prescribing guidance changes</td>
+            <td>Occasionally</td>
+          </tr>
+          <tr>
+            <td>Register definition</td>
+            <td>QOF business rules or clinical guidance change</td>
+            <td>About once a year</td>
+          </tr>
+          <tr>
+            <td>Ethnicity and practice rules</td>
+            <td>The derivation itself is revised</td>
+            <td>Hardly ever</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        A single dashboard changes a lot while it&apos;s being built, then
+        mostly settles. But new products keep arriving, each with its own burst
+        of change, so the product layer as a whole never stops moving. That
+        gives the goal: stable foundations that change only as often as they
+        need to, supporting a product layer on top that can move as fast as
+        its users want.
+      </p>
+      <p>
+        The speeds line up with how much depends on each part. The register
+        changes about once a year, and every product that counts asthma relies
+        on it. The dashboard changes most while it&apos;s new, and nothing
+        relies on it.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th />
+            <th>Slow: shared definitions</th>
+            <th>Fast: products</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>How often it changes</td>
+            <td>Once a year or less</td>
+            <td>Constantly while being built, then on request</td>
+          </tr>
+          <tr>
+            <td>What triggers a change</td>
+            <td>Clinical guidance, QOF business rules</td>
+            <td>A request from the product&apos;s users</td>
+          </tr>
+          <tr>
+            <td>Who has to agree</td>
+            <td>Clinical leads and domain owners</td>
+            <td>The product&apos;s users</td>
+          </tr>
+          <tr>
+            <td>What depends on it</td>
+            <td>Every product that counts asthma</td>
+            <td>Usually one dashboard</td>
+          </tr>
+          <tr>
+            <td>Cost of a mistake</td>
+            <td>Every downstream count is wrong</td>
+            <td>One dashboard looks wrong</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The project&apos;s{" "}
+        <Link href="/learn/data-layers">data layers</Link> are built around
+        that asymmetry. Each part of the asthma dashboard lives in the layer
+        that matches how often it changes and how much depends on it:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Layer · database</th>
+            <th>Asthma model</th>
+            <th>Changes when</th>
+            <th>What depends on it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              Published · <code>PUBLISHED_REPORTING__DIRECT_CARE</code>
+            </td>
+            <td>
+              <code>asthma_dashboard_base</code>
+            </td>
+            <td>Its users ask for something</td>
+            <td>One dashboard</td>
+          </tr>
+          <tr>
+            <td>
+              Reporting · <code>REPORTING</code>
+            </td>
+            <td>
+              <code>fct_person_asthma_register</code>
+            </td>
+            <td>QOF rules or clinical guidance change</td>
+            <td>Every product that counts asthma</td>
+          </tr>
+          <tr>
+            <td>
+              Modelling · <code>MODELLING</code>
+            </td>
+            <td>
+              <code>int_asthma_diagnoses_all</code>,{" "}
+              <code>int_asthma_medications_all</code>
+            </td>
+            <td>The way evidence is found changes</td>
+            <td>Every register and measure that uses the evidence</td>
+          </tr>
+          <tr>
+            <td>
+              Staging · <code>STAGING</code>
+            </td>
+            <td>
+              <code>stg_reference_combined_codesets</code>
+            </td>
+            <td>A new SNOMED release, as data</td>
+            <td>Every model that uses a code set</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        A change only spreads to the models downstream of it, the ones that
+        read from it. And one rule holds firm: nothing shared reads from
+        published. So a product change can never reach a shared definition,
+        while a change to a shared definition reaches every product built on
+        it:
+      </p>
+      <ul>
+        <li>
+          <strong>A change in published stays there.</strong> When the
+          dashboard&apos;s users ask for a PCN breakdown and a six-month view of
+          SABA prescribing, only <code>asthma_dashboard_base</code> changes.
+          Nothing reads from it except the dashboard, so nothing else can break.
+          The register in <code>REPORTING</code> isn&apos;t opened, so nobody
+          has to check the clinical definition again.
+        </li>
+        <li>
+          <strong>A change in reporting is made once and spreads.</strong>{" "}
+          When the QOF rules change, the rule is updated in{" "}
+          <code>fct_person_asthma_register</code>. On the next run, every
+          published model built on it picks up the change. Nobody has to find
+          the rule inside each dashboard query, and the evidence models
+          don&apos;t change.
+        </li>
+        <li>
+          <strong>A code set change spreads without any edits.</strong> New
+          SABA codes arrive as rows in staging. They flow through modelling and
+          reporting to the dashboard on the next run, and nobody edits a model.
+          That&apos;s why code sets can change fastest of all and still sit at
+          the bottom: they change data, not SQL.
+        </li>
+      </ul>
+      <p>
+        Without the layers, the asymmetry works against you. In one query,
+        every fast change passes through the slow definition, so everything
+        moves at the pace of the fastest part. Either each dashboard tweak gets
+        the review a clinical definition deserves, which is slow, or it gets the
+        review a dashboard tweak deserves, which is risky.
+      </p>
+      <p>
+        If everything changed at the same speed, separating it would buy much
+        less. The asymmetry is what makes the separation worth its extra models.
+      </p>
+
+      <AsthmaLayers />
+
+      <p>
+        Read left to right, the diagram follows what dbt calls the arc from{" "}
+        <em>source-conformed</em> to <em>business-conformed</em> data. On the
+        left, tables are shaped by the systems that supplied them: GP records,
+        in the form the source sends. On the right, they&apos;re shaped by
+        definitions the organisation agreed, such as a register or a dashboard.
+        Each layer moves the data one step along that arc, and each builds into
+        its own Snowflake database. dbt describes the arc in its guide to{" "}
+        <a href="https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview">
+          how they structure dbt projects
+        </a>
+        , and the <Link href="/learn/data-layers">data layers</Link> lesson
+        quotes it.
+      </p>
+
+      <h3>Staging cleans each source once, for every use</h3>
+      <p>
+        <code>stg_olids_observation</code> and{" "}
+        <code>stg_olids_medication_order</code> hold every GP observation and
+        medication order, cleaned and typed the same way for everyone.{" "}
+        <code>stg_reference_combined_codesets</code> holds the code sets,
+        including the asthma diagnosis and treatment clusters. Nothing in this
+        layer knows about asthma. The same staged observations feed every
+        register in the project.
+      </p>
+      <p>
+        That&apos;s the test for staging: a change has to suit every use of the
+        source. Fixing a source&apos;s date format passes. Keeping only asthma
+        codes doesn&apos;t, because the diabetes register reads the same table.
+      </p>
+
+      <h3>Intermediate models prepare the evidence</h3>
+      <p>
+        <code>int_asthma_diagnoses_all</code> finds asthma diagnosis and
+        resolution evidence, at one row per observation.{" "}
+        <code>int_asthma_medications_all</code> collects asthma medication
+        orders, at one row per order. You can count rows in both, but that
+        doesn&apos;t make them facts in the reporting sense. Their job is to
+        prepare evidence for other models, and their names and grains say so.
+      </p>
+      <p>
+        This keeps the register readable too. The register doesn&apos;t need the
+        mechanics of finding coded observations and medication orders. It can
+        focus on the rule that defines membership: the age threshold, an active
+        diagnosis and recent medication evidence. A reviewer can read that rule
+        without first untangling the extraction logic.
+      </p>
+
+      <h3>The reporting fact defines register membership</h3>
+      <p>
+        <code>fct_person_asthma_register</code> finishes the definition, at one
+        row per included person. It combines the prepared evidence, applies the
+        inclusion criteria, and keeps the dates, codes and criterion flags that
+        explain each result.
+      </p>
+      <p>
+        The <code>fct_</code> prefix describes the role of the result, not how
+        early its rows became countable. Register membership is the subject
+        being measured. A person&apos;s ethnicity or current practice gives
+        context about people already on the register, so those models play a
+        dimensional role.
+      </p>
+
+      <h3>The published model assembles the dashboard</h3>
+      <p>
+        The dashboard also wants SABA prescribing, other management measures,
+        demographics and organisational fields. Bolt all of that onto the
+        register and a reusable clinical fact changes every time one product
+        does.
+      </p>
+      <p>
+        Instead, give each extra clinical subject its own reporting model at a
+        declared grain. A published model like{" "}
+        <code>asthma_dashboard_base</code> then combines the register, the
+        prescribing and management facts, and whichever dimensions the
+        dashboard uses, in exactly the shape it needs. It owns the
+        product&apos;s filters, audience policy, column names and final grain.
+        It can change with the dashboard while the register stays put.
+      </p>
+      <p>
+        That makes a published model thin. Combining several shared models is
+        exactly its job, but it rarely needs a business concept of its own. If
+        you find yourself writing a clinical rule or a new definition in one,
+        it probably belongs in a shared model where other products can use it.
+        The exceptions are rules that are only true for this product, such as
+        an audience filter.
+      </p>
+      <p>
+        Another asthma question can now combine the same register, measures and
+        person dimensions differently, without digging their logic out of a
+        dashboard query. A genuinely different question, with another time
+        window, threshold or population rule, can build its new concept from the
+        evidence models and leave the established register alone. The DAG then
+        shows the shared foundations and exactly where the new definition
+        branches off.
+      </p>
+
+      <h2>A second example: an acute activity report</h2>
+      <p>
+        Many analysts come to the project from acute data, and a typical SUS
+        report looks nothing like a register. Imagine a monthly admissions
+        report that counts hospital activity by provider, point of delivery
+        and specialty. Its rows are events, not people. As with the asthma
+        dashboard, the report is hypothetical and the models underneath it are
+        real.
+      </p>
+      <p>
+        The quickest route is again a single query. It reads the SUS spell and
+        episode tables, decides what counts as a spell, maps each one to a POD
+        group, filters to the commissioner and groups by month and provider.
+        As with the asthma dashboard, that works until the next report needs
+        the same spells, and then the spell rules have to be dug out or written
+        again.
+      </p>
+
+      <SusLayers />
+
+      <h3>Same layers, a different grain</h3>
+      <p>
+        Staging keeps the latest submitted version of each spell.{" "}
+        <code>int_sus_apc_encounter</code> combines those spells with their
+        episodes and adds dictionary labels for specialty, HRG, admission
+        method and discharge, keeping one row per hospital spell. That&apos;s
+        also the place to add each spell&apos;s POD group, from{" "}
+        <code>stg_reference_pod_group_mapping</code>, alongside the other
+        labels. <code>obt_encounter_apc</code> is the wide reporting mart at
+        the same grain, with current PCN and neighbourhood fields added. Every
+        admitted-care report, and every analyst, can count from it.
+      </p>
+      <p>
+        This is the textbook case for dimensional modelling. Each spell is an
+        event, so the fact has one row per spell, described by dimensions such
+        as provider, specialty, date and POD. Population health stretches that
+        pattern to fit registers. Acute activity fits it as it stands.
+      </p>
+      <p>
+        The report is a published model at a much coarser grain: one row per
+        month, provider, POD group and specialty. It owns that aggregation, the
+        commissioner filter and its column names. It doesn&apos;t own the POD
+        groups: they&apos;re already columns in the mart. SUS data is used for
+        secondary purposes, so it builds in{" "}
+        <code>PUBLISHED_REPORTING__SECONDARY_USE</code>. The spell definition
+        stays in the layers below.
+      </p>
+
+      <h3>The same asymmetry, in acute reporting</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Changes when</th>
+            <th>How often</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Specialty, HRG and other dictionary lookups</td>
+            <td>A new NHS Data Dictionary or HRG release</td>
+            <td>A few times a year, as data</td>
+          </tr>
+          <tr>
+            <td>POD groups</td>
+            <td>Contracting agrees a new grouping</td>
+            <td>Occasionally, as data</td>
+          </tr>
+          <tr>
+            <td>Spell definition</td>
+            <td>The SUS feed or the rules for building spells change</td>
+            <td>Rarely</td>
+          </tr>
+          <tr>
+            <td>The monthly report</td>
+            <td>Its users ask for something</td>
+            <td>Constantly while it&apos;s built, then on request</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The spell definition changes rarely, and every admitted-care report
+        depends on it. Each report changes more often, and nothing depends on
+        it. POD groups show how to keep a shared rule out of report SQL. They
+        aren&apos;t a <code>case</code> expression in each report. Contracting
+        maintains them in the POD Group Manager app, they arrive through{" "}
+        <code>stg_reference_pod_group_mapping</code>, and they&apos;re joined
+        once in the spell models, so the wide mart carries them for everyone. A
+        regrouping reaches every report on the next run, and no SQL changes.{" "}
+        <code>obt_encounter_apc</code> doesn&apos;t carry POD groups yet, so
+        the diagram shows that join dashed.
+      </p>
+
+      <h3>Watch the grain</h3>
+      <p>
+        Activity data makes grain mistakes easy. One spell can contain several
+        episodes, so counting episode rows overstates admissions. The spell
+        model settles that once, so no report has to.
+      </p>
+      <p>
+        The same spells also serve population health.{" "}
+        <code>int_segmentation_acute_activity</code> turns them into one row
+        per person, counting A&amp;E attendances and non-elective admissions
+        over 12 months. <code>fct_person_complex_adults</code> combines that
+        with registers, frailty and GP activity to find adults with both
+        clinical complexity and high service use. One spell definition gives
+        two very different shapes: activity by provider for acute reporting,
+        and activity per person for population health.
+      </p>
+      <p>
+        A product can then combine the branches. A complex adults dashboard,{" "}
+        <code>complex_adults_dashboard_base</code> in the diagram, could take
+        the cohort from <code>fct_person_complex_adults</code>, each
+        member&apos;s admissions from <code>obt_encounter_apc</code> and their
+        age, practice and deprivation from{" "}
+        <code>dim_person_demographics</code>. It joins three shared models and
+        defines nothing new. The cohort, the spell and the demographics are all
+        owned further down, so the dashboard model stays thin, and a change to
+        any of them reaches it on the next run.
+      </p>
+      <p>
+        Its grain needs a decision, though. The cohort has one row per person
+        and the spells have one row per spell, so joining them gives one row per
+        spell for each cohort member, and people with no admissions disappear
+        unless the join keeps them. The product decides which shape the
+        dashboard needs, and its description says which one it chose.
+      </p>
+      <p>
+        SUS also arrives with a lag, so the latest weeks undercount. Any model
+        that counts activity over a window should say which window it uses.
+        The description of <code>int_segmentation_acute_activity</code> does:
+        the 12 months ending at the last completed month-end, unless a
+        reporting date is set.
+      </p>
+
+      <h2>Say what one row is, who qualifies and as of when</h2>
+      <p>
+        Each model in those examples says what its rows are. Nobody using{" "}
+        <code>fct_person_asthma_register</code> should need to read its SQL to
+        know who&apos;s in it.
       </p>
       <LessonQuote
         attribution="Fred Brooks"
@@ -88,39 +518,87 @@ export default function Page() {
         flowcharts; they&apos;ll be obvious.
       </LessonQuote>
       <p>
-        Brooks was writing about programs in 1975, and it holds for a dbt
-        project. Swap &quot;flowcharts&quot; for &quot;SQL&quot;. If a
-        model&apos;s contract is clear, most people never need to open the SQL.
+        Brooks was writing about programs in 1975. Swap &quot;flowcharts&quot;
+        for &quot;SQL&quot; and it describes a dbt project.
+      </p>
+      <p>
+        His point goes further than documentation. He was arguing that the
+        shape of the data is the design: once you know exactly what the tables
+        hold, the logic that fills them is mostly obvious. A few lines later he
+        puts it more bluntly: &quot;Representation is the essence of
+        programming.&quot;
+      </p>
+      <p>
+        For a dbt model, that means deciding the table before writing the
+        query. Settle what one row is, who qualifies and as of when, and most
+        of the SQL follows. The grain tells you what to group by. The population
+        tells you what to filter on. The time basis tells you which dates to
+        compare against. When a model is hard to write or hard to read, the
+        problem is often not the SQL. Nobody has decided what one row should
+        be.
+      </p>
+      <p>
+        It works for readers too. A table with clearly defined rows, which
+        keeps the evidence behind each result, explains its own logic.{" "}
+        <code>fct_person_asthma_register</code> carries each person&apos;s
+        latest diagnosis, resolution and medication dates next to{" "}
+        <code>is_on_register</code>. A reader can check why someone is on the
+        register, and whether the model answers their question, without opening
+        the SQL.
       </p>
 
       <h3 id="population-time-and-grain-define-one-row">
-        Say what one row is, who qualifies and as of when
+        Grain, population and time basis
       </h3>
       <p>
-        Before you write a new model, answer three questions. One row per what?
+        Every model should be able to answer three questions. One row per what?
         Which records qualify? As of when? Those answers are its grain,
-        population and time basis. The{" "}
+        population and time basis. When you&apos;re new to the project, it&apos;s
+        worth writing the answers down before you write any SQL. The{" "}
         <Link href="/learn/analytical-tables">foundations chapter</Link> covers
-        grain and join multiplicity, and this is where you put them to work.
+        grain and join multiplicity. This is where you use them.
       </p>
       <p>
-        Take an asthma measure. &quot;One row per person&quot; is only the
-        start. Is that every registered person, or only people on the register?
-        Is prescribing assessed over the last year, or over a fixed reporting
-        period? Can someone with missing evidence appear? Each answer gives you
-        a different population, and every version would pass a uniqueness test
-        on the person key.
+        &quot;One row per person&quot; is only the start. Is that every
+        registered person, or only people on the register? Is prescribing
+        assessed over the last year or over a fixed reporting period? Can
+        someone with missing evidence appear? Each answer gives you a different
+        population, and every version would pass a uniqueness test on the person
+        key.
+      </p>
+      <PopulationNesting />
+      <p>
+        Several of these are useful populations in their own right. The NICE
+        asthma indicators IND189, IND272, IND273 and IND316 all start from
+        people aged 5 or over with an unresolved diagnosis, whether or not
+        they&apos;re treated. The treated register is a different, narrower
+        population.
+      </p>
+      <p>
+        There&apos;s no single correct answer to &quot;who has asthma?&quot;
+        that holds for every question. A prevalence count, a treatment
+        indicator and a vaccination programme each need a different
+        population, and each is right for its purpose. So the aim isn&apos;t to
+        settle on one definition. It&apos;s to give each population that
+        people use a home, a clear name and a description of who&apos;s in it.
+        The mistake is picking one when you meant another, and a uniqueness
+        test won&apos;t catch that, because they all pass it.
+      </p>
+      <p>
+        The unresolved-diagnosis population is also defined once. The four
+        indicators share it through one macro,{" "}
+        <code>nice_asthma_diagnosis_population</code>, instead of each writing
+        its own version of &quot;unresolved&quot;.
       </p>
 
       <h3>Say which point in time the rows describe</h3>
       <p>
-        A model&apos;s rows describe the present, a history, or a reference
-        date you give it, and grain doesn&apos;t tell you which. Two models can
-        both hold one row per person and still answer different questions, because they say different
-        things about time. A current-state model describes what&apos;s true when
-        the project runs. A historical model records how something changed. A
-        point-in-time model rebuilds what was true, or known, on a reference
-        date you give it.
+        Grain doesn&apos;t tell you whether rows describe the present, a history
+        or a reference date. Two models can both hold one row per person and
+        answer different questions. A current-state model describes what&apos;s
+        true when the project runs. A historical model records how something
+        changed. A point-in-time model rebuilds what was true, or known, on a
+        reference date you give it.
       </p>
       <table>
         <thead>
@@ -148,85 +626,33 @@ export default function Page() {
           </tr>
         </tbody>
       </table>
+      <TimeBasisTimeline />
       <p>
         Population health trips over this all the time. Someone&apos;s current
         practice may not be the practice responsible for them at the end of the
         reporting period. Their age today isn&apos;t their age when a criterion
-        was assessed. If a result is meant to reproduce what was known last
-        March, a diagnosis first recorded next month has no business being in
-        it. A retrospective clinical view might deliberately use later-recorded
-        evidence about earlier events, and that&apos;s fine. Just say which one
-        your model is.
+        was assessed. A result meant to reproduce what was known last March
+        can&apos;t include a diagnosis first recorded next month. A retrospective
+        clinical view might deliberately use later-recorded evidence about
+        earlier events, and that&apos;s fine. Just say which one your model is.
       </p>
       <p>
-        <code>dim_person_current_practice</code> makes a deliberately current
-        claim. Use it when today&apos;s practice relationship is what you need.
-        The <code>pit_*_register</code> family promises something else: register
-        membership evaluated at a point in time you supply. The prefix is a
-        warning as much as a name. It tells you that dates, eligibility and
-        evidence all have to be read against the same reference date.
+        <code>dim_person_current_practice</code> is deliberately current. Use it
+        when today&apos;s practice relationship is what you need. The{" "}
+        <code>pit_*_register</code> family promises register membership
+        evaluated at a point in time you supply. The prefix is a warning as much
+        as a name: dates, eligibility and evidence all have to be read against
+        the same reference date.
       </p>
       <p>
-        A date column doesn&apos;t make a model point-in-time correct. Every
-        time-dependent input has to be evaluated at the reference date. Stamp a{" "}
+        A date column doesn&apos;t make a model point-in-time correct. Stamp a{" "}
         <code>snapshot_date</code> on today&apos;s register and you&apos;ve
         labelled the rows. You haven&apos;t recreated the historical population.
       </p>
 
-      <h3>Document how many rows a join can match</h3>
-      <p>
-        Cardinality is how many rows on one side of a join can match a row on
-        the other. Grain describes one table. Cardinality describes what
-        happens when that table meets another, so it belongs in the contract
-        too. One
-        person can have many observations, medication orders and registrations.
-        One practice has many people. Some relationships only become one-to-one
-        after a rule picks the current, latest or preferred record.
-      </p>
-      <p>
-        You can safely join a selected ethnicity into a person-grain mart,
-        because its model guarantees one result per person. You can&apos;t do
-        that with raw observations. They need selecting or summarising first. A
-        registration history needs a choice about time as well as a key, since
-        several practices can be correct for the same person at different dates.
-        Many-to-many relationships, like people who belong to several clinically
-        defined populations, are often clearest left at their natural
-        relationship grain.
-      </p>
-      <p>
-        Sometimes the relationship is the domain concept. Register membership
-        links a person to a clinically defined population. A registration
-        history links a person to an organisation over an effective interval.
-        Flatten either into a person model too early and you lose dates, force
-        arbitrary choices, or make several relationships that are valid at once
-        look like a single attribute.
-      </p>
-      <p>
-        That&apos;s why a join that looks simple deserves a second look. If the
-        right-hand model isn&apos;t unique on the join key, the join changes the
-        left-hand grain. Sometimes that&apos;s what you want, because the result
-        is meant to sit at relationship grain. If the model still claims one row
-        per person, it&apos;s a bug.
-      </p>
-      <p>
-        Document important relationships next to the inputs, and test the
-        uniqueness that makes them safe. The model&apos;s row contract depends
-        on those assumptions holding when something upstream changes.
-      </p>
-
       <h2>Define each concept once, then combine concepts in marts</h2>
       <p>
-        Put each definition in one model, then join the results into the marts
-        analysts use. A well-described component can still be a pain to use. If
-        every analyst has to rediscover the right models and rebuild the same
-        joins, the project hasn&apos;t removed any complexity. It has handed it
-        to them.
-      </p>
-
-      <h3>Definition and delivery are different responsibilities</h3>
-      <p>
-        A model can be wide and convenient without becoming the place where
-        every concept in it is defined. Two jobs are in play:
+        The asthma register and the dashboard model do different jobs:
       </p>
       <ul>
         <li>
@@ -234,25 +660,25 @@ export default function Page() {
           means, and the tests that protect it.
         </li>
         <li>
-          <strong>Delivery.</strong> Putting established concepts together into
-          a shape analysts can use.
+          <strong>Delivery.</strong> Putting established concepts together in a
+          shape analysts can use.
         </li>
       </ul>
-
       <p>
-        The rule underneath this whole chapter is to{" "}
+        A model can be wide and convenient without defining every concept in
+        it.{" "}
         <strong>
-          define concepts independently and compose them generously
-        </strong>
-        . A wide model can deliver lots of concepts while reusing their
-        definitions from upstream.
+          Define concepts independently and compose them generously.
+        </strong>{" "}
+        If every analyst has to rediscover the right models and rebuild the
+        same joins, the project hasn&apos;t removed any complexity. It has handed
+        it to them.
       </p>
-
       <p>
-        <code>obt_person_activity</code> works this way. It gives one row per{" "}
-        <code>sk_patient_id</code> covering recent A&amp;E, admitted patient,
-        outpatient and GP activity. Each dataset is summarised first, in a model
-        that owns that dataset&apos;s rules:
+        <code>obt_person_activity</code> gives one row per{" "}
+        <code>sk_patient_id</code>, covering recent A&amp;E, admitted patient,
+        outpatient and GP activity. A separate model summarises each dataset and
+        owns that dataset&apos;s rules:
       </p>
       <CodeBlock
         lang="sql"
@@ -276,15 +702,13 @@ left join {{ ref('fct_person_gp_recent') }} as gp
       <p>
         The wide model owns the composition and its person grain, and nothing
         else. It doesn&apos;t redefine an A&amp;E attendance, an admission or a
-        GP appointment. Each of those definitions can change, and be tested, on
-        its own.
+        GP appointment. Each of those can change, and be tested, on its own.
       </p>
 
       <h3>Build each mart around one core concept</h3>
       <p>
-        Reporting models are marts. Each one is a business-defined entity or
-        concept at a documented grain, and it should carry the context analysts
-        usually need about that concept.
+        A reporting mart is a business-defined entity or concept at a
+        documented grain. It should carry the context analysts usually need.
       </p>
       <p>
         <code>dim_person_demographics</code> is one current row per person. It
@@ -294,20 +718,20 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         them and hoping they all do it the same way.
       </p>
       <p>
-        The width works here for two reasons. The extra columns keep the core
-        grain intact, and people use them together. The derivations live where
-        they&apos;re owned. The mart presents ethnicity and practice, but the
-        rules that produce them stay in their own reusable models.
+        The width works for two reasons. The extra columns keep the core grain
+        intact, and people use them together. And the derivations still live
+        where they&apos;re owned. The mart presents ethnicity and practice, but
+        the rules that produce them stay in their own models.
       </p>
       <p>
         Coded categories follow the same idea. Keep the code when it helps with
         traceability, filtering or joins, but don&apos;t make analysts look up
-        what it means. An analyst-facing mart should carry the authoritative
-        label too, from the source or from a shared reference model. A narrow
-        modelling block can keep only the code if a downstream mart adds the
-        label. If no authoritative description exists, don&apos;t invent one,
-        and don&apos;t bury a maintained mapping in a local <code>case</code>{" "}
-        expression.
+        what it means. An analyst-facing mart should also carry the
+        authoritative label, from the source or from a shared reference model. A
+        narrow modelling block can keep only the code if a downstream mart adds
+        the label. If no authoritative description exists, don&apos;t invent
+        one, and don&apos;t bury a maintained mapping in a local{" "}
+        <code>case</code> expression.
       </p>
 
       <h2>Facts, dimensions and the reporting taxonomy</h2>
@@ -321,12 +745,11 @@ left join {{ ref('fct_person_gp_recent') }} as gp
 
       <h3>Who int_, fct_ and dim_ models are for</h3>
       <p>
-        An <code>int_</code> model prepares data for other dbt models to use. A{" "}
+        An <code>int_</code> model prepares data for other dbt models. A{" "}
         <code>fct_</code> or <code>dim_</code> model is a reporting mart that
-        analysts can query directly, with a documented population, time and
-        grain. None of the three prefixes describes a physical shape.
+        analysts can query directly, with a documented population, time basis
+        and grain. None of the three prefixes describes a physical shape.
       </p>
-
       <table>
         <thead>
           <tr>
@@ -341,9 +764,9 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         </thead>
         <tbody>
           <tr>
-            <td>Primary purpose</td>
-            <td>Prepare or reshape data, or isolate a coherent concern</td>
-            <td>Offer a supported, business-ready subject for analysis</td>
+            <td>Purpose</td>
+            <td>Prepare or reshape data, or isolate one concern</td>
+            <td>Offer a business-ready subject for analysis</td>
           </tr>
           <tr>
             <td>Typical consumers</td>
@@ -351,25 +774,23 @@ left join {{ ref('fct_person_gp_recent') }} as gp
             <td>Analysts and downstream reporting models</td>
           </tr>
           <tr>
-            <td>Expected shape</td>
-            <td>Whatever grain the modelling step requires</td>
+            <td>Shape</td>
+            <td>Whatever grain the modelling step needs</td>
             <td>A documented core entity or concept at a useful grain</td>
           </tr>
           <tr>
-            <td>Expected context</td>
+            <td>Context</td>
             <td>Enough to do its modelling job</td>
             <td>Enough to use the subject without rebuilding routine joins</td>
           </tr>
         </tbody>
       </table>
-
       <p>
         <code>int_hba1c_latest</code> holds one selected HbA1c result per
         person, which sounds a lot like a mart. It stays <code>int_</code>{" "}
         because its job is to feed registers and care-process models.{" "}
-        <code>fct_person_diabetes_register</code> is different. It publishes
-        register membership as the thing analysts count, validate and break
-        down.
+        <code>fct_person_diabetes_register</code> publishes register membership
+        as the thing analysts count, validate and break down.
       </p>
 
       <Callout kind="tip" title="Two decisions, in order">
@@ -388,19 +809,26 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         <Link href="/learn/analytical-tables#facts-record-the-subject-dimensions-provide-context">
           facts and dimensions example
         </Link>{" "}
-        starts with appointments and moves on to clinical states. The same split
-        applies here. The asthma register records membership, which is the
-        subject of analysis. Ethnicity and practice describe the people in it.
-        Name a model for its main job, even if some other analysis uses it
-        differently.
+        starts with appointments and moves on to clinical states. The asthma
+        register records membership, the subject of analysis. Ethnicity and
+        practice describe the people in it. Name a model for its main job, even
+        if another analysis uses it differently.
+      </p>
+      <p>
+        Sometimes the subject is a relationship. Register membership links a
+        person to a clinically defined population. A registration history links
+        a person to an organisation over a date range. Keep these at their
+        natural grain. Flatten them into a person model too early and you lose
+        dates, force arbitrary choices, or make several relationships that hold
+        at once look like a single attribute.
       </p>
 
       <h3>Wide marts still use facts and dimensions</h3>
       <p>
         Kimball&apos;s roles apply to wide marts too. Each fact has a declared
         grain, shared dimensions give consistent context, and the relationships
-        are documented and tested. What changes is the physical layout. dbt does
-        the routine joins once, so consumers don&apos;t have to repeat them.
+        are documented and tested. What changes is the physical layout: dbt
+        makes the routine joins once, so consumers don&apos;t have to.
       </p>
       <LessonQuote
         attribution="Ralph Kimball"
@@ -412,20 +840,74 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         ever-changing user questions.
       </LessonQuote>
       <p>
-        &quot;Only viable technique&quot; is a strong claim, and Kimball was
-        arguing against entity-relationship modelling in 1997. The two goals he
-        names are still the right ones, though. Wide marts chase the same pair
-        on a modern warehouse.
+        Kimball wrote this in 1997, when reporting often ran against designs
+        copied from application databases, such as the one behind a GP clinical
+        system. Those designs split data into many small tables so that each
+        value is stored once, which keeps thousands of small updates fast and
+        consistent. An analytical warehouse has the opposite workload: data
+        arrives in batches, and queries read across millions of rows at once.
+        Answering a simple question from a design built for updates means
+        knowing how to join a dozen tables.
+      </p>
+
+      <SchemaShapes />
+
+      <p>His argument has two halves.</p>
+      <ul>
+        <li>
+          <strong>Understandability.</strong> In a dimensional model, every
+          question has the same shape. Pick a fact, such as appointments or
+          register membership, then slice it by any dimension, such as practice,
+          age band or ethnicity. People learn that shape once.
+        </li>
+        <li>
+          <strong>Performance.</strong> A query joins one fact table to a few
+          small dimensions. Databases of the time could run that quickly, where
+          a dozen-table join was slow.
+        </li>
+      </ul>
+      <p>
+        &quot;Ever-changing user questions&quot; is the point of both. A new
+        question usually needs a new combination of facts and dimensions that
+        already exist, not a new table. Nobody has to predict next year&apos;s
+        questions when the tables are built.
+      </p>
+      <p>
+        &quot;Only viable&quot; overstates it. Kimball was making the case
+        against the main alternative of his day, and other designs, such as Data
+        Vault, are in use now. But the two goals still hold: people should
+        understand the tables, and queries should run fast.
+      </p>
+      <p>
+        What has changed is the cost of meeting them. In 1997, storage was
+        expensive, which was one reason to keep descriptive values in separate
+        dimension tables and join them at query time, instead of copying them
+        onto every fact row. Modern warehouses store data by column and
+        compress repeated values, so copying a practice name onto a million rows
+        costs little. Joins still cost compute, and every join is a chance to{" "}
+        <Link href="/learn/analytical-tables#a-join-can-change-the-grain">
+          fan out
+        </Link>
+        : if the table you join to has more than one row per key, each row
+        you started with can come back several times. So wide marts keep
+        Kimball&apos;s facts and dimensions as the design, and dbt makes the
+        routine joins in advance, once, in reviewed and tested code instead of
+        in every analyst&apos;s query.
       </p>
 
       <MartShapeCompare />
-
       <p>
-        Columnar storage makes repeated descriptive values fairly cheap.
-        Repeated joins cost compute and can multiply rows. Doing the common
-        joins in dbt keeps those decisions in reviewed code. Wide marts do
-        repeat values and take more work to build, so each derivation needs one
-        reusable home.
+        A join is only safe if the side you&apos;re joining in has one row per
+        key. A selected ethnicity has one result per person, so it can go
+        straight into a person-grain mart. Raw observations can&apos;t: they need
+        selecting or summarising first. A registration history needs a date as
+        well as a key, because several practices can be correct for the same
+        person at different times. If a join changes the grain and the model
+        still claims one row per person, that&apos;s a bug. A{" "}
+        <Link href="/learn/tests-and-docs#grain-tests-catch-duplicate-and-missing-keys">
+          grain test
+        </Link>{" "}
+        on the model catches it on the next build.
       </p>
       <p>
         <code>dim_person_ethnicity</code> can stay the one model that selects a
@@ -434,10 +916,10 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         it doesn&apos;t.
       </p>
       <p>
-        A semantic layer would move this responsibility. It can define joins and
-        metrics centrally over more modular models. We don&apos;t use one at the
-        moment, so our reporting marts carry routine context themselves. dbt
-        covers both patterns in its{" "}
+        A semantic layer can move this responsibility, defining joins and
+        metrics centrally over narrower models. We have semantic views, but
+        analysts don&apos;t query through them yet, so our reporting marts carry
+        routine context themselves. dbt covers both patterns in its{" "}
         <a href="https://docs.getdbt.com/best-practices/how-we-structure/4-marts">
           marts guidance
         </a>
@@ -446,19 +928,16 @@ left join {{ ref('fct_person_gp_recent') }} as gp
 
       <h2>Draw model boundaries around one job</h2>
       <p>
-        A boundary is where one model ends and the next begins. You can only
-        reuse a definition with confidence if it has a recognisable
-        home and can change without disturbing anything unrelated. So boundaries
-        matter. That doesn&apos;t mean every calculation deserves its own node
-        in the DAG.
+        Put everything in one model and the output is convenient, but one file
+        hides several jobs. Split out every expression and you get a deep DAG of
+        fragments nobody wants to touch. Aim for a boundary around one coherent
+        concept, one grain or one reason to change.
       </p>
-
-      <h3>Split logic that changes for different reasons</h3>
       <p>
         &quot;One model, one job&quot; doesn&apos;t mean one CTE or one
-        calculation per model. A model can do several transformations if they
-        all serve one coherent responsibility. The best test we know comes from
-        software design:
+        calculation per model. A model can apply several transformations if
+        they all serve one responsibility. The asthma dashboard showed why:
+        parts that change at different speeds belong in different models.
       </p>
       <LessonQuote
         attribution="Robert C. Martin"
@@ -469,17 +948,13 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         those things that change for different reasons.
       </LessonQuote>
       <p>
-        The activity datasets in <code>obt_person_activity</code> change for
-        different reasons. A&amp;E attendance shifts when valid-attendance rules
-        or ECDS handling change. Emergency admissions depend on admission
-        methods and spell construction. Outpatient activity has its own
-        attendance and DNA handling. GP appointments come from another dataset
-        with its own status vocabulary.
-      </p>
-      <p>
-        Because those definitions sit in separate models, a change to spell
-        construction doesn&apos;t mean rechecking A&amp;E or GP selection. The
-        final activity model stays wide, because wide is what consumers want.
+        The datasets in <code>obt_person_activity</code> change for different
+        reasons. A&amp;E attendance shifts when valid-attendance rules or ECDS
+        handling change. Emergency admissions depend on admission methods and
+        spell construction. Outpatient activity has its own attendance and DNA
+        handling. GP appointments come from another dataset with its own status
+        vocabulary. Because each sits in its own model, a change to spell
+        construction doesn&apos;t mean rechecking A&amp;E or GP selection.
       </p>
 
       <h3>When to give a definition its own model</h3>
@@ -493,194 +968,198 @@ left join {{ ref('fct_person_gp_recent') }} as gp
 
       <h3>Keep maintained definitions shared</h3>
       <p>
-        A code set is part of a clinical definition. Reference the
-        project&apos;s managed code sets instead of copying codes into several
-        models. A maintained provider mapping is the same. Then a change to that
-        shared input gets reviewed once, and the DAG shows everything that
+        If several models depend on a business definition, it needs one owner.
+        A code set is part of a clinical definition, so reference the
+        project&apos;s managed code sets instead of copying codes into each
+        model. The SABA codes from the asthma example change every few weeks.
+        Held in a code set, each update is one change that every measure
+        picks up, and none of their SQL has to be edited. A maintained provider
+        mapping works the same way. A change to the
+        shared input then gets reviewed once, and the DAG shows everything that
         depends on it.
+      </p>
+      <p>
+        Shared data goes in a shared model that others join to. Reused SQL goes
+        in a macro. A project variable is only for a value supplied per run or
+        per environment.
       </p>
       <p>
         A local calculation is different. Converting a duration from days to
         weeks inside one model doesn&apos;t need a model of its own. Selecting
         the latest qualifying observation, used in several places, might,
-        because it has its own grain and clinical rules.
-      </p>
-
-      <h2>Worked example: the models behind an asthma dashboard</h2>
-      <p>
-        This example designs the models behind an asthma dashboard so that its
-        parts stay reusable after the dashboard ships. The dashboard will show people on the
-        asthma register, recent asthma management, prescribing measures,
-        demographic breakdowns and practice context. The{" "}
-        <Link href="/learn/finding-models">Finding models</Link> lesson walks
-        through this same scenario as a consumer looking for these models. Here
-        we&apos;re looking at why they&apos;re built the way they are.
-      </p>
-      <p>
-        You could write one query that reaches into clinical records, medication
-        orders and registration data and returns exactly those columns. It might
-        close the ticket. It would also make the dashboard responsible for every
-        concept it happens to touch, and the next person who needs the asthma
-        register would have to dig it out of a dashboard query.
-      </p>
-      <p>
-        A better design starts by noticing that the dashboard makes several
-        claims, each with its own reason to change. Register membership is a
-        clinical fact. Medication activity is another clinical subject, with its
-        own time windows and measures. Ethnicity and current practice describe
-        the people in those facts. The dashboard is a product that puts those
-        subjects together for one audience.
-      </p>
-
-      <h3>Intermediate models prepare the diagnosis and medication evidence</h3>
-      <p>
-        In the project, <code>int_asthma_diagnoses_all</code> finds asthma
-        diagnosis and resolution evidence at observation grain.{" "}
-        <code>int_asthma_medications_all</code> collects the asthma medication
-        orders at order grain. You can count rows in both, but that doesn&apos;t
-        make them facts in the reporting sense. Their job is to prepare reusable
-        evidence inside the modelling layer, and their names and grains say so.
-      </p>
-      <p>
-        This split also keeps the register SQL readable. The register
-        doesn&apos;t have to contain all the mechanics of finding coded
-        observations and medication orders. It can focus on the rule that
-        defines membership: the age threshold, an active diagnosis and recent
-        medication evidence. A reviewer can read the definition without first
-        untangling the extraction logic.
-      </p>
-
-      <h3>The reporting fact defines register membership</h3>
-      <p>
-        <code>fct_person_asthma_register</code> finishes the register definition
-        at one row per included person. It combines the prepared evidence,
-        applies the inclusion criteria, and keeps the dates, codes and criterion
-        flags that explain each result. That&apos;s reporting-layer work, and
-        that&apos;s fine. The modelling layer isn&apos;t the only place meaning
-        gets established. It handles the complex or reusable steps so the fact
-        can state its central definition clearly.
-      </p>
-      <p>
-        The <code>fct_</code> prefix describes the role of the result, not how
-        early its rows became countable. Register membership is the subject
-        being measured. A person&apos;s ethnicity or current practice gives
-        context about people already on the register, so those models play a
-        dimensional role.
-      </p>
-
-      <h3>The published model assembles the dashboard data</h3>
-      <p>
-        The published model brings together everything the dashboard needs, so
-        the register doesn&apos;t have to. The dashboard may want SABA prescribing, other management measures, demographics and
-        organisational fields. Bolt all of that onto the register and a reusable
-        clinical fact now changes every time one product does.
-      </p>
-      <p>
-        Instead, give any extra clinical subject its own business-ready
-        reporting model at a declared grain first. A published model like{" "}
-        <code>asthma_dashboard_base</code> then composes the register, the
-        prescribing and management facts, and whichever dimensions the dashboard
-        uses, in exactly the shape it needs. It owns the product&apos;s filters,
-        audience policy, column names and final grain. The register stays
-        reusable for other work, and the published model is free to change with
-        the dashboard.
-      </p>
-      <p>
-        What you end up with is a set of clearly defined building blocks.
-        Another asthma question can combine the same register, prescribing
-        measures, management facts and person dimensions differently, without
-        first digging their logic out of a dashboard query. The work spent
-        defining those concepts keeps paying off after the first product ships.
-      </p>
-      <p>
-        A genuinely different question might need another time window, threshold
-        or population rule. It can build that new concept from the underlying
-        evidence model and leave the established register and measures alone.
-        The difference is then out in the open and easy to review. The DAG shows
-        the shared foundations and the exact point where the new definition
-        branches off.
+        because it has its own grain and clinical rules. And if a value defines
+        one model&apos;s concept, keep it in that model, even if it might change
+        one day. Moving a local literal into its own DAG node adds a hop and
+        buys you nothing.
       </p>
 
       <h2>Stable shared models let products vary</h2>
       <p>
-        The asthma example leaves two kinds of model behind. One kind is stable
-        domain models that support many questions. The other is a published
-        composition built for one product. Treat them as different interfaces,
-        and shared meaning can improve deliberately while each product keeps
-        responding to its own users and obligations.
+        The asthma example leaves two kinds of model behind. Stable domain
+        models support many questions. A published model serves one product.
+        Treat them differently, and shared definitions can improve deliberately
+        while each product keeps responding to its own users.
       </p>
 
       <h3>Analysts rely on what a mart&apos;s rows and columns mean</h3>
       <p>
-        Analysts and downstream models write queries that rely on a
-        mart&apos;s name, population, time, grain and column meanings. Before
-        you change a mart, check whether those queries would count or join rows
-        differently afterwards. A mart is the interface those queries depend
-        on. Treat it like one and changes get safer.
+        Queries depend on a mart&apos;s name, population, time basis, grain and
+        column meanings. The first few times you change a shared mart, it helps
+        to stop and ask whether those queries would count or join rows
+        differently afterwards. With practice you&apos;ll spot the risky
+        changes straight away.
       </p>
       <p>
-        Adding a descriptive column that keeps the existing grain is usually
-        harmless. Changing one row per person to one row per person per month is
-        not. Every count and join can behave differently, even though the old
-        columns are all still there. Changing the definition of register
-        membership is just as serious, because the rows now make a different
-        clinical claim.
+        Adding a descriptive column that keeps the grain is usually harmless.
+        Changing one row per person to one row per person per month is not:
+        every count and join can behave differently, even though the old
+        columns are still there. Changing the definition of register membership
+        is just as serious, because the rows now make a different clinical
+        claim.
       </p>
       <p>
-        If you need a new subject or time basis, a new model is usually
-        clearer than quietly changing the old one. If the concept is unchanged
-        and you&apos;re only delivering a new attribute, extending the existing
-        mart is often simpler. Let the contract decide, not a general urge to
-        create files or avoid them.
+        If you need a new subject or time basis, a new model is usually clearer
+        than quietly changing the old one. If the concept is unchanged and
+        you&apos;re only adding an attribute, extending the existing mart is
+        often simpler.
       </p>
       <p>
-        Published models give you another useful boundary. They can change with
-        a dashboard or extract while stable reporting facts keep serving other
-        products. It works the other way too. Fix a shared clinical definition
-        in its reporting fact, and let the fix flow to every product that
-        depends on it. Good design shows you the blast radius before you touch
-        the SQL.
+        It works the other way too. Fix a shared clinical definition in its
+        reporting fact and the fix reaches every product that depends on it.
+        Good design shows you the blast radius before you touch the SQL.
+      </p>
+
+      <h3>Keep similar concepts visibly apart</h3>
+      <p>
+        A new model has a cost. Ask the project how many people have asthma and
+        it has at least four answers, all of them correct:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Who&apos;s in it</th>
+            <th>Built for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>fct_person_asthma_register</code>
+            </td>
+            <td>
+              Aged 5 or over, unresolved diagnosis, treated in the last 12
+              months
+            </td>
+            <td>The treated asthma register (NICE IND186)</td>
+          </tr>
+          <tr>
+            <td>
+              <code>fct_person_cyp_asthma_register</code>
+            </td>
+            <td>Under 18, same diagnosis and treatment rules</td>
+            <td>Paediatric asthma management</td>
+          </tr>
+          <tr>
+            <td>
+              <code>int_flu_asthma</code>
+            </td>
+            <td>
+              From 6 months old, an emergency admission at any time, or a
+              diagnosis with medication in the campaign window. One row per
+              person per campaign
+            </td>
+            <td>Flu vaccine eligibility</td>
+          </tr>
+          <tr>
+            <td>
+              <code>int_covid_asthma</code>
+            </td>
+            <td>
+              Aged 5 or over, an admission in the last two years, or a
+              diagnosis with inhaler use and two courses of steroids. One row
+              per person per campaign
+            </td>
+            <td>The COVID vaccine risk group</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Each answers a different question, so each deserves to exist. The risk
+        is what happens when someone can&apos;t tell them apart. They pick the
+        first one they find, their count doesn&apos;t match a colleague&apos;s,
+        and the meeting turns into reconciling numbers instead of discussing
+        asthma care. After that, people stop trusting both models, and every
+        report built on them.
+      </p>
+      <p>Four habits keep similar concepts apart:</p>
+      <ul>
+        <li>
+          <strong>Extend before you add.</strong> If the need is the same
+          population with one more attribute, add a column. A second model is
+          justified when the population, grain or time basis really differs.
+        </li>
+        <li>
+          <strong>Name the difference.</strong> <code>cyp</code> says children
+          and young people. The <code>flu</code> and <code>covid</code> names say
+          which programme agreed the rules. A model called{" "}
+          <code>asthma_patients</code> says nothing about which asthma.
+        </li>
+        <li>
+          <strong>Point to the neighbours.</strong> The register&apos;s
+          description says that NICE counts people with a diagnosis whether or
+          not they&apos;re treated, and points those counts at a different
+          population. That one sentence stops someone using the register for a
+          number it wasn&apos;t built to give.
+        </li>
+        <li>
+          <strong>Keep one meaning per word.</strong> The same applies to
+          columns. If <code>has_asthma</code> means the treated register in one
+          mart and any diagnosis in another, a join between them gives a
+          plausible answer that&apos;s wrong. Name the column after the
+          population it comes from.
+        </li>
+      </ul>
+      <p>
+        A quick test can help: could an analyst choosing between your model and
+        its neighbours pick the right one from the names and descriptions alone?
+        If not, it&apos;s worth fixing the names and descriptions before you add
+        anything else.
       </p>
 
       <h3>Put each rule at the level that agreed it</h3>
       <p>
-        Where a rule lives depends on who agreed it. That might be the whole
-        organisation, one programme or one product. An organisation may agree one way
-        to report a measure, assign a current practice or interpret a clinical
-        definition across all its work. When a rule is authoritative for the
-        whole project, it can belong in a shared model, even though it&apos;s an
-        organisational decision and not a fact about the source data.
+        Where a rule lives depends on who agreed it: the whole organisation, one
+        programme or one product. If the organisation agrees one way to report a
+        measure, assign a current practice or interpret a clinical definition,
+        that rule can live in a shared model, even though it&apos;s an
+        organisational decision rather than a fact about the source data.
+      </p>
+      <ScopeLevels />
+      <p>
+        Programme rules are narrower. A respiratory programme might define its
+        own labels, priority groups, thresholds and reporting periods. All of
+        that belongs in dbt, in the programme&apos;s own folders or schemas,
+        built on the shared asthma, prescribing and person models. The programme
+        shouldn&apos;t change those shared models as if its reading of the
+        domain were the only valid one.
       </p>
       <p>
-        Programme logic and terminology have narrower authority. A respiratory
-        programme might define its own labels, classifications, priority groups,
-        thresholds and reporting periods. All of that belongs in dbt. It should
-        live in the programme&apos;s own folders or schemas and build on the
-        shared asthma, prescribing and person models. What the programme
-        shouldn&apos;t do is change those shared models as if its terminology
-        were the only valid reading of the domain.
+        Product rules are narrower still. Shared person demographics support
+        both direct-care and secondary-use products. The secondary-use published
+        view applies opt-out filtering. That filter doesn&apos;t belong in the
+        shared person model, because other lawful uses still need those people.
       </p>
       <p>
-        Audience and product rules are narrower still. Shared person
-        demographics can support both direct-care and secondary-use products.
-        The secondary-use published view applies opt-out filtering. That filter
-        doesn&apos;t belong in the shared person model, because other lawful
-        uses still need those people.
-      </p>
-      <p>
-        These scopes overlap. Products use programme definitions, and programmes
-        use shared domain concepts. The boundary is about authority. A narrower
-        consumer can compose, filter or extend a shared definition. It
-        shouldn&apos;t quietly make its own requirement part of the shared
-        meaning for everyone else.
+        A narrower consumer can compose, filter or extend a shared definition.
+        It shouldn&apos;t quietly make its own requirement part of the shared
+        definition for everyone else.
       </p>
 
       <h2>Keep clinical distinctions visible</h2>
       <p>
-        A model can have a clear grain, a stable interface and the right owner,
-        and still hide a clinical distinction that matters. Reusable models need
-        to keep uncertainty visible, along with enough evidence for the next
-        consumer to understand what the results mean.
+        A model can have a clear grain and the right owner and still hide a
+        clinical distinction that matters.
       </p>
 
       <h3>Unknown is not the same as false</h3>
@@ -689,47 +1168,47 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         definition&quot; apart from &quot;we don&apos;t have enough information
         to decide&quot;. A missing observation, an explicit negative result, a
         rule that doesn&apos;t apply and an exclusion are four different states.
-        Don&apos;t assume they collapse into one.
       </p>
       <p>
-        Work out which states you need before you squash them into a boolean. A
+        It&apos;s worth working out which states you need before you squash
+        them into a boolean. A
         model might keep a result like <code>met</code>, <code>not_met</code>,{" "}
         <code>insufficient_data</code> or <code>not_applicable</code>, alongside
         a simpler flag for consumers who only want yes or no. That stops a
-        missing record from turning into a clinical conclusion.
+        missing record turning into a clinical conclusion.
       </p>
+      <FourStates />
       <p>
         The population rule should say how nulls, missing evidence, exclusions
         and unresolved cases affect inclusion. Those decisions need tests, just
-        like the grain does.
+        like the grain.
       </p>
 
       <h3>Keep the evidence that explains a result</h3>
       <p>
-        A model should usually keep the columns you&apos;d need to understand
-        and check its result. A bare flag with no dates, criteria or
-        contributing values sends anyone checking it back into the SQL.
+        A bare flag with no dates, criteria or contributing values sends anyone
+        checking it back into the SQL.
       </p>
       <p>
         <code>fct_person_diabetes_register</code> keeps diagnosis dates,
         criteria flags and contributing codes next to{" "}
         <code>is_on_register</code>, so a clinician can see why someone was
-        included. <code>fct_person_resource_index</code> does the same, keeping
-        actual and expected costs, registration exposure and imputation details
-        next to the final index.
+        included. <code>fct_person_resource_index</code> keeps actual and
+        expected costs, registration exposure and imputation details next to the
+        final index.
       </p>
       <p>
-        Aim for a result that can answer &quot;why did this row get this
-        result?&quot; without anyone opening the SQL. That doesn&apos;t mean
-        exposing all the source columns. It means not reducing an explainable
-        decision to an opaque verdict.
+        A row should be able to answer &quot;why did I get this result?&quot;
+        without anyone opening the SQL. That doesn&apos;t mean exposing every
+        source column. It means not reducing an explainable decision to a
+        verdict nobody can check.
       </p>
 
       <h2 id="naming-the-model">
         Give the result a name readers can interpret
       </h2>
       <p>
-        Once you&apos;ve settled purpose, population, time and grain, apply the
+        Once purpose, population, time basis and grain are settled, apply the
         project&apos;s <Link href="/learn/model-naming">naming grammar</Link>.
         The shared clinical fact is named for its subject. The published
         dashboard model is named for its product. Read the name and description
@@ -737,21 +1216,26 @@ left join {{ ref('fct_person_gp_recent') }} as gp
       </p>
 
       <h2>Checklist for designing a model</h2>
+      <p>
+        Once these become habit you won&apos;t need a list. While you&apos;re
+        starting out, it can help to run through it for each new model.
+      </p>
       <ol>
         <li>
           <strong>Name the domain concept.</strong> Pick out the entity, event,
           state or relationship that stays useful after the first output ships.
         </li>
         <li>
-          <strong>State population, time and grain.</strong> Finish the sentence
-          &quot;one row per…, included when…, as of…&quot;, and name the
-          uniqueness test that protects it.
+          <strong>State population, time basis and grain.</strong> Finish the
+          sentence &quot;one row per…, included when…, as of…&quot;, and name
+          the uniqueness test that protects it.
         </li>
         <li>
-          <strong>Search for existing definitions.</strong> Follow the
-          project&apos;s{" "}
+          <strong>Search for existing definitions.</strong> Follow the{" "}
           <Link href="/learn/finding-models">discovery method</Link>, and reuse
-          or extend what&apos;s there instead of creating a parallel meaning.
+          or extend what&apos;s there instead of creating a parallel definition.
+          If the new concept really differs, name the difference and point to
+          its neighbours in the description.
         </li>
         <li>
           <strong>Choose the boundary.</strong> Separate logic that has its own
@@ -759,14 +1243,14 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         </li>
         <li>
           <strong>Design for consumers.</strong> Include the context people
-          usually need, without breaking the core grain. A wide, denormalised
-          mart is the better choice when it saves consumers routine joins.
+          usually need without breaking the core grain. A wide mart is the
+          better choice when it saves consumers routine joins.
         </li>
         <li>
-          <strong>Keep scoped rules at the scope that owns them.</strong> Shared
-          models can hold agreed organisation-wide definitions. Programme,
-          audience and product rules go in their own folders or schemas, and
-          build on shared domain models instead of redefining them for everyone.
+          <strong>Keep scoped rules at the scope that owns them.</strong>{" "}
+          Organisation-wide definitions go in shared models. Programme, audience
+          and product rules go in their own folders or schemas, built on shared
+          models.
         </li>
         <li>
           <strong>Handle uncertainty explicitly.</strong> Don&apos;t let missing
@@ -777,19 +1261,14 @@ left join {{ ref('fct_person_gp_recent') }} as gp
           check important results.
         </li>
         <li>
-          <strong>Test what&apos;s most likely to break.</strong> Grain comes
-          first, then join uniqueness, population boundaries and maintained
-          lists. The{" "}
+          <strong>Test what&apos;s most likely to break.</strong> Grain first,
+          then whether joins keep the grain, then population boundaries and
+          maintained lists. The{" "}
           <Link href="/learn/tests-and-docs">tests and documentation</Link>{" "}
-          lesson sets out the order.
+          lesson sets out the order and shows how to turn each of these into
+          checks.
         </li>
       </ol>
-      <p>
-        With the boundaries chosen, the{" "}
-        <Link href="/learn/tests-and-docs">tests and documentation</Link> lesson
-        shows how to turn each contract into something consumers and the
-        pipeline can check.
-      </p>
 
       <Quiz
         title="Model-design decisions"
@@ -871,6 +1350,19 @@ left join {{ ref('fct_person_gp_recent') }} as gp
             answer: 1,
             explain:
               "Programme rules and terminology carry programme-level authority. They should build on shared domain models, not make one programme's reading of the domain the shared meaning for everyone.",
+          },
+          {
+            prompt:
+              "An analysis needs everyone with an unresolved asthma diagnosis, treated or not. fct_person_asthma_register is close. What should you do?",
+            options: [
+              "Use the register anyway; the difference is small",
+              "Add a flag to the register that switches off the treatment rule",
+              "Look for an existing diagnosis population, and if there isn't one, build it from int_asthma_diagnoses_all with a name and description that say how it differs from the register",
+              "Copy the register's SQL into a new model called asthma_patients and remove the treatment rule",
+            ],
+            answer: 2,
+            explain:
+              "It's a different population, so it needs its own home. But a near neighbour with a vague name leaves analysts with two counts they can't tell apart. Reuse what exists, and otherwise name the difference and point to the register in the description.",
           },
         ]}
       />

@@ -6,6 +6,7 @@ import { Callout } from "@/components/Callout";
 import { LayerCake } from "@/components/LayerCake";
 import { LayerSorter } from "@/components/LayerSorter";
 import { LessonQuote } from "@/components/LessonQuote";
+import { WaitingListLayers } from "@/components/LayerFlow";
 
 export const metadata: Metadata = { title: "Data layers" };
 
@@ -520,6 +521,24 @@ inner join latest_received_snapshot
         points to a definition in the wrong place.
       </p>
 
+      <h3>The layers also sort by how often things change</h3>
+      <p>
+        There&apos;s a second reason the boundaries sit where they do: an
+        asymmetry between rates of change. Staging changes when a source
+        changes. A shared definition in modelling or reporting, such as an open
+        pathway or a disease register, changes when the organisation agrees new
+        rules, often once a year or less, and many products depend on it. A
+        published product changes constantly while it&apos;s built, then
+        whenever its users ask, and nothing depends on it.
+      </p>
+      <p>
+        Nothing shared reads from published, so a product change can never
+        reach a shared definition. A change to a shared definition is made once
+        and reaches every product built on it. The{" "}
+        <Link href="/learn/model-design">model-design lesson</Link> works
+        through this with an asthma dashboard and a SUS activity report.
+      </p>
+
       <Callout kind="smell" title="A dashboard question reaches too far down">
         <p>
           A published waiting-list model reads the raw feed, picks the latest
@@ -587,6 +606,14 @@ PUBLISHED_REPORTING__SECONDARY_USE    split by legal basis
 PUBLISHED_REPORTING__PARTNER        governed partner datasets
 `}
       />
+      <p>
+        Here&apos;s the waiting-list feed from earlier, placed in those
+        databases. Raw and staging share a band because they share{" "}
+        <code>STAGING</code>. Read left to right, it&apos;s the arc from
+        source-conformed to business-conformed data that the dbt quote at the
+        top of this lesson describes.
+      </p>
+      <WaitingListLayers />
       <p>
         Development uses matching databases such as <code>DEV__STAGING</code>{" "}
         and <code>DEV__MODELLING</code>. The data lake has no development copy.
