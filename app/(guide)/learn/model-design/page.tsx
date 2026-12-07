@@ -518,12 +518,16 @@ export default function Page() {
         flowcharts; they&apos;ll be obvious.
       </LessonQuote>
       <p>
-        Brooks was writing about programs in 1975. Swap &quot;flowcharts&quot;
-        for &quot;SQL&quot; and it describes a dbt project.
+        Brooks was writing in 1975, and partly about documentation. Flowcharts
+        were how programs were usually explained to the people who read and
+        maintained them, and his point was that a description of the data
+        explains more than a diagram of the logic. Swap &quot;flowcharts&quot;
+        for &quot;SQL&quot; and it describes a dbt project: a model&apos;s
+        documented rows tell a reader more than its query does.
       </p>
       <p>
-        His point goes further than documentation. He was arguing that the
-        shape of the data is the design: once you know exactly what the tables
+        It&apos;s also a point about design. He was arguing that the shape of
+        the data is the design: once you know exactly what the tables
         hold, the logic that fills them is mostly obvious. A few lines later he
         puts it more bluntly: &quot;Representation is the essence of
         programming.&quot;
