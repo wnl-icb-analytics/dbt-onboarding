@@ -582,21 +582,106 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         often simpler.
       </p>
       <p>
-        A new model has a cost, though. Two models that sound alike but count
-        differently leave analysts with two numbers and no way to tell which is
-        right. Once someone notices the totals don&apos;t match, they stop
-        trusting both. So before adding a near neighbour, check whether the
-        existing model can be extended. If the concept really is different,
-        make the difference obvious. Name the new model for what sets it apart,
-        so &quot;everyone ever coded with asthma&quot; doesn&apos;t sit beside
-        the register under a name like <code>asthma_patients</code>. Say in its
-        description how it differs from the established model and when to use
-        which.
-      </p>
-      <p>
         It works the other way too. Fix a shared clinical definition in its
         reporting fact and the fix reaches every product that depends on it.
         Good design shows you the blast radius before you touch the SQL.
+      </p>
+
+      <h3>Keep similar concepts visibly apart</h3>
+      <p>
+        A new model has a cost. Ask the project how many people have asthma and
+        it has at least four answers, all of them correct:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Who&apos;s in it</th>
+            <th>Built for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>fct_person_asthma_register</code>
+            </td>
+            <td>
+              Aged 5 or over, unresolved diagnosis, treated in the last 12
+              months
+            </td>
+            <td>The treated asthma register (NICE IND186)</td>
+          </tr>
+          <tr>
+            <td>
+              <code>fct_person_cyp_asthma_register</code>
+            </td>
+            <td>Under 18, same diagnosis and treatment rules</td>
+            <td>Paediatric asthma management</td>
+          </tr>
+          <tr>
+            <td>
+              <code>int_flu_asthma</code>
+            </td>
+            <td>
+              From 6 months old, an emergency admission at any time, or a
+              diagnosis with medication in the campaign window. One row per
+              person per campaign
+            </td>
+            <td>Flu vaccine eligibility</td>
+          </tr>
+          <tr>
+            <td>
+              <code>int_covid_asthma</code>
+            </td>
+            <td>
+              Aged 5 or over, an admission in the last two years, or a
+              diagnosis with inhaler use and two courses of steroids. One row
+              per person per campaign
+            </td>
+            <td>The COVID vaccine risk group</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Each answers a different question, so each deserves to exist. The risk
+        is what happens when someone can&apos;t tell them apart. They pick the
+        first one they find, their count doesn&apos;t match a colleague&apos;s,
+        and the meeting turns into reconciling numbers instead of discussing
+        asthma care. After that, people stop trusting both models, and every
+        report built on them.
+      </p>
+      <p>Four habits keep similar concepts apart:</p>
+      <ul>
+        <li>
+          <strong>Extend before you add.</strong> If the need is the same
+          population with one more attribute, add a column. A second model is
+          justified when the population, grain or time basis really differs.
+        </li>
+        <li>
+          <strong>Name the difference.</strong> <code>cyp</code> says children
+          and young people. The <code>flu</code> and <code>covid</code> names say
+          which programme agreed the rules. A model called{" "}
+          <code>asthma_patients</code> says nothing about which asthma.
+        </li>
+        <li>
+          <strong>Point to the neighbours.</strong> The register&apos;s
+          description says that NICE counts people with a diagnosis whether or
+          not they&apos;re treated, and points those counts at a different
+          population. That one sentence stops someone using the register for a
+          number it wasn&apos;t built to give.
+        </li>
+        <li>
+          <strong>Keep one meaning per word.</strong> The same applies to
+          columns. If <code>has_asthma</code> means the treated register in one
+          mart and any diagnosis in another, a join between them gives a
+          plausible answer that&apos;s wrong. Name the column after the
+          population it comes from.
+        </li>
+      </ul>
+      <p>
+        A quick test: could an analyst choosing between your model and its
+        neighbours pick the right one from the names and descriptions alone? If
+        not, fix the names and descriptions before you add anything else.
       </p>
 
       <h3>Put each rule at the level that agreed it</h3>
@@ -699,7 +784,8 @@ left join {{ ref('fct_person_gp_recent') }} as gp
           <strong>Search for existing definitions.</strong> Follow the{" "}
           <Link href="/learn/finding-models">discovery method</Link>, and reuse
           or extend what&apos;s there instead of creating a parallel definition.
-          If the new concept really differs, name the difference.
+          If the new concept really differs, name the difference and point to
+          its neighbours in the description.
         </li>
         <li>
           <strong>Choose the boundary.</strong> Separate logic that has its own
@@ -814,6 +900,19 @@ left join {{ ref('fct_person_gp_recent') }} as gp
             answer: 1,
             explain:
               "Programme rules and terminology carry programme-level authority. They should build on shared domain models, not make one programme's reading of the domain the shared meaning for everyone.",
+          },
+          {
+            prompt:
+              "An analysis needs everyone with an unresolved asthma diagnosis, treated or not. fct_person_asthma_register is close. What should you do?",
+            options: [
+              "Use the register anyway; the difference is small",
+              "Add a flag to the register that switches off the treatment rule",
+              "Look for an existing diagnosis population, and if there isn't one, build it from int_asthma_diagnoses_all with a name and description that say how it differs from the register",
+              "Copy the register's SQL into a new model called asthma_patients and remove the treatment rule",
+            ],
+            answer: 2,
+            explain:
+              "It's a different population, so it needs its own home. But a near neighbour with a vague name leaves analysts with two counts they can't tell apart. Reuse what exists, and otherwise name the difference and point to the register in the description.",
           },
         ]}
       />
