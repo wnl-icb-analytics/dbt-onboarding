@@ -582,6 +582,18 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         often simpler.
       </p>
       <p>
+        A new model has a cost, though. Two models that sound alike but count
+        differently leave analysts with two numbers and no way to tell which is
+        right. Once someone notices the totals don&apos;t match, they stop
+        trusting both. So before adding a near neighbour, check whether the
+        existing model can be extended. If the concept really is different,
+        make the difference obvious. Name the new model for what sets it apart,
+        so &quot;everyone ever coded with asthma&quot; doesn&apos;t sit beside
+        the register under a name like <code>asthma_patients</code>. Say in its
+        description how it differs from the established model and when to use
+        which.
+      </p>
+      <p>
         It works the other way too. Fix a shared clinical definition in its
         reporting fact and the fix reaches every product that depends on it.
         Good design shows you the blast radius before you touch the SQL.
@@ -687,6 +699,7 @@ left join {{ ref('fct_person_gp_recent') }} as gp
           <strong>Search for existing definitions.</strong> Follow the{" "}
           <Link href="/learn/finding-models">discovery method</Link>, and reuse
           or extend what&apos;s there instead of creating a parallel definition.
+          If the new concept really differs, name the difference.
         </li>
         <li>
           <strong>Choose the boundary.</strong> Separate logic that has its own
