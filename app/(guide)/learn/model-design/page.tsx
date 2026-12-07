@@ -6,7 +6,7 @@ import { Quiz } from "@/components/Quiz";
 import { Callout } from "@/components/Callout";
 import { LessonQuote } from "@/components/LessonQuote";
 import { MartShapeCompare } from "@/components/MartShapeCompare";
-import { AsthmaLayers } from "@/components/AsthmaLayers";
+import { AsthmaLayers, SusLayers } from "@/components/LayerFlow";
 import {
   FourStates,
   PopulationNesting,
@@ -325,9 +325,117 @@ export default function Page() {
         branches off.
       </p>
 
+      <h2>A second example: an acute activity report</h2>
+      <p>
+        Many analysts come to the project from acute data, and a typical SUS
+        report looks nothing like a register. A monthly admissions report
+        counts hospital activity by provider, point of delivery and specialty.
+        Its rows are events, not people.
+      </p>
+      <p>
+        The quickest route is again a single query. It reads the SUS spell and
+        episode tables, decides what counts as a spell, maps each one to a POD
+        group, filters to the commissioner and groups by month and provider.
+        As with the asthma dashboard, that works until the next report needs
+        the same spells, and then the spell rules have to be dug out or written
+        again.
+      </p>
+
+      <SusLayers />
+
+      <h3>Same layers, a different grain</h3>
+      <p>
+        Staging keeps the latest submitted version of each spell.{" "}
+        <code>int_sus_apc_encounter</code> combines those spells with their
+        episodes and adds dictionary labels for specialty, HRG, admission
+        method and discharge, keeping one row per hospital spell. <code>obt_encounter_apc</code> is
+        the reporting model at the same grain, with current PCN and
+        neighbourhood fields added. Admitted-care reports can all count from
+        it.
+      </p>
+      <p>
+        This is the textbook case for dimensional modelling. Each spell is an
+        event, so the fact has one row per spell, described by dimensions such
+        as provider, specialty, date and POD. Population health stretches that
+        pattern to fit registers. Acute activity fits it as it stands.
+      </p>
+      <p>
+        The report is a published model at a much coarser grain: one row per
+        month, provider, POD group and specialty. It owns that aggregation, the
+        commissioner filter and its column names. SUS data is used for
+        secondary purposes, so it builds in{" "}
+        <code>PUBLISHED_REPORTING__SECONDARY_USE</code>. The spell definition
+        stays in the layers below.
+      </p>
+
+      <h3>The same asymmetry, in acute reporting</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Changes when</th>
+            <th>How often</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Specialty, HRG and other dictionary lookups</td>
+            <td>A new NHS Data Dictionary or HRG release</td>
+            <td>A few times a year, as data</td>
+          </tr>
+          <tr>
+            <td>POD groups</td>
+            <td>Contracting agrees a new grouping</td>
+            <td>Occasionally, as data</td>
+          </tr>
+          <tr>
+            <td>Spell definition</td>
+            <td>The SUS feed or the rules for building spells change</td>
+            <td>Rarely</td>
+          </tr>
+          <tr>
+            <td>The monthly report</td>
+            <td>Its users ask for something</td>
+            <td>Constantly while it&apos;s built, then on request</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The spell definition changes rarely, and every admitted-care report
+        depends on it. Each report changes more often, and nothing depends on
+        it. POD groups show how to keep a shared rule out of report SQL. They
+        aren&apos;t a <code>case</code> expression in each report. Contracting
+        maintains them in the POD Group Manager app, and they arrive through{" "}
+        <code>stg_reference_pod_group_mapping</code>. A regrouping reaches every
+        report that uses it on the next run, and no SQL changes.
+      </p>
+
+      <h3>Watch the grain</h3>
+      <p>
+        Activity data makes grain mistakes easy. One spell can contain several
+        episodes, so counting episode rows overstates admissions. The spell
+        model settles that once, so no report has to.
+      </p>
+      <p>
+        The same spells also serve population health.{" "}
+        <code>fct_person_sus_apc_recent</code> counts each person&apos;s spells
+        over the last 1, 3 and 12 months, and{" "}
+        <code>obt_person_activity</code> joins that onto a person row. One spell
+        definition gives two very different shapes: activity by provider for
+        acute reporting, and activity per person for population health.
+      </p>
+      <p>
+        SUS also arrives with a lag, so the latest months undercount. That
+        affects every report, so it belongs in the documentation, not in each
+        analyst&apos;s memory. The description of{" "}
+        <code>fct_person_sus_apc_recent</code> says its windows don&apos;t
+        allow for the delay, so a reader knows to treat the last month with
+        care.
+      </p>
+
       <h2>Say what one row is, who qualifies and as of when</h2>
       <p>
-        Each model in that example says what its rows are. Nobody using{" "}
+        Each model in those examples says what its rows are. Nobody using{" "}
         <code>fct_person_asthma_register</code> should need to read its SQL to
         know who&apos;s in it.
       </p>
