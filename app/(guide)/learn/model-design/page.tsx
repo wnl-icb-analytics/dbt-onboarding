@@ -567,9 +567,17 @@ export default function Page() {
         asthma indicators IND189, IND272, IND273 and IND316 all start from
         people aged 5 or over with an unresolved diagnosis, whether or not
         they&apos;re treated. The treated register is a different, narrower
-        population. Both are right for the questions they answer. The mistake
-        is picking one when you meant the other, and a uniqueness test
-        won&apos;t catch that, because both pass it.
+        population.
+      </p>
+      <p>
+        There&apos;s no single correct answer to &quot;who has asthma?&quot;
+        that holds for every question. A prevalence count, a treatment
+        indicator and a vaccination programme each need a different
+        population, and each is right for its purpose. So the aim isn&apos;t to
+        settle on one definition. It&apos;s to give each population that
+        people use a home, a clear name and a description of who&apos;s in it.
+        The mistake is picking one when you meant another, and a uniqueness
+        test won&apos;t catch that, because they all pass it.
       </p>
       <p>
         The unresolved-diagnosis population is also defined once. The four
