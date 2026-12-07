@@ -22,6 +22,11 @@ const PUBLISHED = "var(--layer-published)";
 const STAGING = "var(--layer-staging)";
 
 function edgePath(a: Node, b: Node): string {
+  if (a.col === b.col) {
+    // same layer: straight down from one box to the next
+    const x = COL_X[a.col] + W / 2;
+    return `M ${x} ${a.y + H} L ${x} ${b.y}`;
+  }
   const x1 = COL_X[a.col] + W;
   const y1 = a.y + H / 2;
   const x2 = COL_X[b.col];
@@ -39,7 +44,8 @@ function LayerFlow({
 }: {
   columns: Column[];
   nodes: Node[];
-  edges: [string, string][];
+  /** third value marks a proposed, not yet built, edge */
+  edges: [string, string, boolean?][];
   label: string;
   caption: string;
 }) {
@@ -57,10 +63,19 @@ function LayerFlow({
             </text>
           </g>
         ))}
-        {edges.map(([f, t]) => {
+        {edges.map(([f, t, proposed]) => {
           const a = nodes.find((n) => n.id === f)!;
           const b = nodes.find((n) => n.id === t)!;
-          return <path key={`${f}-${t}`} d={edgePath(a, b)} fill="none" stroke="var(--ink-faint)" strokeWidth="1.5" />;
+          return (
+            <path
+              key={`${f}-${t}`}
+              d={edgePath(a, b)}
+              fill="none"
+              stroke="var(--ink-faint)"
+              strokeWidth="1.5"
+              strokeDasharray={proposed ? "5 3" : undefined}
+            />
+          );
         })}
         {nodes.map((n) => (
           <g key={n.id}>
@@ -137,8 +152,8 @@ export function AsthmaLayers() {
 export function SusLayers() {
   return (
     <LayerFlow
-      label="SUS admitted care in four layers: staged spells and episodes become one encounter model, which feeds a spell-grain reporting table and a person-grain summary; the spell table and the POD group mapping feed a monthly activity report"
-      caption="simplified · dashed = illustrative, not yet a model"
+      label="SUS admitted care in four layers: staged spells and episodes become one encounter model, which feeds a spell-grain reporting table and, through a person-level activity summary, the complex adults cohort; POD groups join with the other labels, and the spell mart feeds a monthly activity report"
+      caption="simplified · dashed = illustrative, not yet built"
       columns={[
         STAGE_COL,
         MODEL_COL,
@@ -150,17 +165,19 @@ export function SusLayers() {
         { id: "epi", label: "stg_sus_apc_spell_episodes", grain: "one row per episode", col: 0, y: 150, color: STAGING },
         { id: "pod", label: "stg_reference_pod_group_mapping", grain: "one row per POD code", col: 0, y: 230, color: STAGING },
         { id: "int", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 1, y: 110, color: MODELLING },
-        { id: "obt", label: "obt_encounter_apc", grain: "one row per hospital spell", col: 2, y: 70, color: REPORTING },
-        { id: "fct", label: "fct_person_sus_apc_recent", grain: "one row per person", col: 2, y: 150, color: REPORTING },
-        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 230, color: PUBLISHED, illustrative: true },
+        { id: "seg", label: "int_segmentation_acute_activity", grain: "one row per person, last 12 months", col: 1, y: 270, color: MODELLING },
+        { id: "obt", label: "obt_encounter_apc", grain: "one row per spell · wide mart", col: 2, y: 110, color: REPORTING },
+        { id: "cx", label: "fct_person_complex_adults", grain: "one row per cohort member", col: 2, y: 270, color: REPORTING },
+        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 110, color: PUBLISHED, illustrative: true },
       ]}
       edges={[
         ["spell", "int"],
         ["epi", "int"],
+        ["pod", "int", true],
         ["int", "obt"],
-        ["int", "fct"],
+        ["int", "seg"],
+        ["seg", "cx"],
         ["obt", "rpt"],
-        ["pod", "rpt"],
       ]}
     />
   );

@@ -332,6 +332,14 @@ export default function Page() {
         It can change with the dashboard while the register stays put.
       </p>
       <p>
+        That makes a published model thin. Combining several shared models is
+        exactly its job, but it rarely needs a business concept of its own. If
+        you find yourself writing a clinical rule or a new definition in one,
+        it probably belongs in a shared model where other products can use it.
+        The exceptions are rules that are only true for this product, such as
+        an audience filter.
+      </p>
+      <p>
         Another asthma question can now combine the same register, measures and
         person dimensions differently, without digging their logic out of a
         dashboard query. A genuinely different question, with another time
@@ -364,10 +372,12 @@ export default function Page() {
         Staging keeps the latest submitted version of each spell.{" "}
         <code>int_sus_apc_encounter</code> combines those spells with their
         episodes and adds dictionary labels for specialty, HRG, admission
-        method and discharge, keeping one row per hospital spell. <code>obt_encounter_apc</code> is
-        the reporting model at the same grain, with current PCN and
-        neighbourhood fields added. Admitted-care reports can all count from
-        it.
+        method and discharge, keeping one row per hospital spell. That&apos;s
+        also the place to add each spell&apos;s POD group, from{" "}
+        <code>stg_reference_pod_group_mapping</code>, alongside the other
+        labels. <code>obt_encounter_apc</code> is the wide reporting mart at
+        the same grain, with current PCN and neighbourhood fields added. Every
+        admitted-care report, and every analyst, can count from it.
       </p>
       <p>
         This is the textbook case for dimensional modelling. Each spell is an
@@ -378,7 +388,8 @@ export default function Page() {
       <p>
         The report is a published model at a much coarser grain: one row per
         month, provider, POD group and specialty. It owns that aggregation, the
-        commissioner filter and its column names. SUS data is used for
+        commissioner filter and its column names. It doesn&apos;t own the POD
+        groups: they&apos;re already columns in the mart. SUS data is used for
         secondary purposes, so it builds in{" "}
         <code>PUBLISHED_REPORTING__SECONDARY_USE</code>. The spell definition
         stays in the layers below.
@@ -421,9 +432,12 @@ export default function Page() {
         depends on it. Each report changes more often, and nothing depends on
         it. POD groups show how to keep a shared rule out of report SQL. They
         aren&apos;t a <code>case</code> expression in each report. Contracting
-        maintains them in the POD Group Manager app, and they arrive through{" "}
-        <code>stg_reference_pod_group_mapping</code>. A regrouping reaches every
-        report that uses it on the next run, and no SQL changes.
+        maintains them in the POD Group Manager app, they arrive through{" "}
+        <code>stg_reference_pod_group_mapping</code>, and they&apos;re joined
+        once in the spell models, so the wide mart carries them for everyone. A
+        regrouping reaches every report on the next run, and no SQL changes.{" "}
+        <code>obt_encounter_apc</code> doesn&apos;t carry POD groups yet, so
+        the diagram shows that join dashed.
       </p>
 
       <h3>Watch the grain</h3>
@@ -434,19 +448,20 @@ export default function Page() {
       </p>
       <p>
         The same spells also serve population health.{" "}
-        <code>fct_person_sus_apc_recent</code> counts each person&apos;s spells
-        over the last 1, 3 and 12 months, and{" "}
-        <code>obt_person_activity</code> joins that onto a person row. One spell
-        definition gives two very different shapes: activity by provider for
-        acute reporting, and activity per person for population health.
+        <code>int_segmentation_acute_activity</code> turns them into one row
+        per person, counting A&amp;E attendances and non-elective admissions
+        over 12 months. <code>fct_person_complex_adults</code> combines that
+        with registers, frailty and GP activity to find adults with both
+        clinical complexity and high service use. One spell definition gives
+        two very different shapes: activity by provider for acute reporting,
+        and activity per person for population health.
       </p>
       <p>
-        SUS also arrives with a lag, so the latest months undercount. That
-        affects every report, so it belongs in the documentation, not in each
-        analyst&apos;s memory. The description of{" "}
-        <code>fct_person_sus_apc_recent</code> says its windows don&apos;t
-        allow for the delay, so a reader knows to treat the last month with
-        care.
+        SUS also arrives with a lag, so the latest weeks undercount. Any model
+        that counts activity over a window should say which window it uses.
+        The description of <code>int_segmentation_acute_activity</code> does:
+        the 12 months ending at the last completed month-end, unless a
+        reporting date is set.
       </p>
 
       <h2>Say what one row is, who qualifies and as of when</h2>
