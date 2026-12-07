@@ -27,22 +27,25 @@ const REPORTING = "var(--layer-reporting)";
 const PUBLISHED = "var(--layer-published)";
 const STAGING = "var(--layer-staging)";
 
-function edgePath(a: Node, b: Node): string {
+/** dy1/dy2 spread the ends when several edges share a box side */
+function edgePath(a: Node, b: Node, dy1 = 0, dy2 = 0): string {
   if (a.col === b.col) {
     // same layer: straight down from one box to the next
     const x = colX(a.col) + W / 2;
     return `M ${x} ${a.y + H} L ${x} ${b.y}`;
   }
   const x1 = colX(a.col) + W;
-  const y1 = a.y + H / 2;
+  const y1 = a.y + H / 2 + dy1;
   const x2 = colX(b.col);
-  const y2 = b.y + H / 2;
+  const y2 = b.y + H / 2 + dy2;
   const mx = (x1 + x2) / 2;
   return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
 }
 
 /** room above the nodes for the column header */
-const TOP = 34;
+const TOP = 20;
+/** vertical gap between edge ends on one box side */
+const SPREAD = 9;
 
 function LayerFlow({
   columns,
@@ -98,10 +101,21 @@ function LayerFlow({
           {edges.map(([f, t, proposed]) => {
             const a = nodes.find((n) => n.id === f)!;
             const b = nodes.find((n) => n.id === t)!;
+            // order the ends on each side by the other box's height, so lines don't cross
+            const side = (list: [string, string, boolean?][], self: string, key: 0 | 1, other: 0 | 1, ownCol: number) => {
+              const peers = list
+                .filter((e) => e[key] === self && nodes.find((n) => n.id === e[other])!.col !== ownCol)
+                .map((e) => nodes.find((n) => n.id === e[other])!)
+                .sort((x, y) => x.y - y.y);
+              const i = peers.findIndex((n) => n.id === (key === 0 ? t : f));
+              return (i - (peers.length - 1) / 2) * SPREAD;
+            };
+            const dy1 = a.col === b.col ? 0 : side(edges, f, 0, 1, a.col);
+            const dy2 = a.col === b.col ? 0 : side(edges, t, 1, 0, b.col);
             return (
               <path
                 key={`${f}-${t}`}
-                d={edgePath(a, b)}
+                d={edgePath(a, b, dy1, dy2)}
                 fill="none"
                 stroke="var(--ink-faint)"
                 strokeWidth="1.5"
@@ -174,8 +188,8 @@ export function AsthmaLayers() {
         { id: "obs", label: "stg_olids_observation", grain: "one row per observation", col: 0, y: 70, color: STAGING },
         { id: "codes", label: "stg_reference_combined_codesets", grain: "one row per code per code set", col: 0, y: 150, color: STAGING },
         { id: "ord", label: "stg_olids_medication_order", grain: "one row per order", col: 0, y: 230, color: STAGING },
-        { id: "diag", label: "int_asthma_diagnoses_all", grain: "one row per asthma observation", col: 1, y: 90, color: MODELLING },
-        { id: "meds", label: "int_asthma_medications_all", grain: "one row per asthma order", col: 1, y: 210, color: MODELLING },
+        { id: "diag", label: "int_asthma_diagnoses_all", grain: "one row per asthma observation", col: 1, y: 70, color: MODELLING },
+        { id: "meds", label: "int_asthma_medications_all", grain: "one row per asthma order", col: 1, y: 230, color: MODELLING },
         { id: "reg", label: "fct_person_asthma_register", grain: "one row per person on the register", col: 2, y: 70, color: REPORTING },
         { id: "nice", label: "fct_person_asthma_nice_indicators", grain: "one row per person per indicator", col: 2, y: 150, color: REPORTING },
         { id: "demo", label: "dim_person_demographics", grain: "one row per person", col: 2, y: 230, color: REPORTING },
@@ -206,19 +220,19 @@ export function SusLayers() {
         STAGE_COL,
         MODEL_COL,
         { title: "Define the concept", db: "REPORTING", sub: "obt_ / fct_ · analysts query these", color: REPORTING },
-        { title: "Assemble a product", db: "PUBLISHED_REPORTING__*", sub: "one audience · split by legal basis", color: PUBLISHED },
+        { title: "Assemble a product", db: "PUBLISHED_REPORTING__*", sub: "one audience", color: PUBLISHED },
       ]}
       nodes={[
         { id: "spell", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 0, y: 70, color: STAGING },
         { id: "epi", label: "stg_sus_apc_spell_episodes", grain: "one row per episode", col: 0, y: 150, color: STAGING },
         { id: "pod", label: "stg_reference_pod_group_mapping", grain: "one row per POD code", col: 0, y: 230, color: STAGING },
-        { id: "int", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 1, y: 110, color: MODELLING },
-        { id: "seg", label: "int_segmentation_acute_activity", grain: "one row per person, last 12 months", col: 1, y: 270, color: MODELLING },
-        { id: "obt", label: "obt_encounter_apc", grain: "one row per spell · wide mart", col: 2, y: 110, color: REPORTING },
-        { id: "demo", label: "dim_person_demographics", grain: "one row per person", col: 2, y: 190, color: REPORTING },
-        { id: "cx", label: "fct_person_complex_adults", grain: "one row per cohort member", col: 2, y: 270, color: REPORTING },
-        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 110, color: PUBLISHED, illustrative: true },
-        { id: "cxd", label: "complex_adults_dashboard_base", grain: "cohort members, their spells and context", col: 3, y: 270, color: PUBLISHED, illustrative: true },
+        { id: "int", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 1, y: 70, color: MODELLING },
+        { id: "seg", label: "int_segmentation_acute_activity", grain: "one row per person, last 12 months", col: 1, y: 230, color: MODELLING },
+        { id: "obt", label: "obt_encounter_apc", grain: "one row per spell · wide mart", col: 2, y: 70, color: REPORTING },
+        { id: "demo", label: "dim_person_demographics", grain: "one row per person", col: 2, y: 150, color: REPORTING },
+        { id: "cx", label: "fct_person_complex_adults", grain: "one row per cohort member", col: 2, y: 230, color: REPORTING },
+        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 70, color: PUBLISHED, illustrative: true },
+        { id: "cxd", label: "complex_adults_dashboard_base", grain: "cohort members, their spells and context", col: 3, y: 230, color: PUBLISHED, illustrative: true },
       ]}
       edges={[
         ["spell", "int"],
@@ -251,13 +265,13 @@ export function WaitingListLayers() {
         { title: "Published", db: "PUBLISHED_REPORTING__*", sub: "one named product", color: PUBLISHED },
       ]}
       nodes={[
-        { id: "src", label: "WL_OpenPathways_Data", grain: "the feed, as submitted", col: 0, y: 110, color: "var(--layer-raw)", source: true },
+        { id: "src", label: "WL_OpenPathways_Data", grain: "the feed, as submitted", col: 0, y: 70, color: "var(--layer-raw)", source: true },
         { id: "raw", label: "raw_wl_wl_openpathways_data", grain: "every row, readable names", col: 1, y: 70, color: "var(--layer-raw)" },
-        { id: "stg", label: "stg_wl_openpathways_data", grain: "typed, latest resubmission", col: 1, y: 170, color: STAGING },
-        { id: "int", label: "int_wl_current", grain: "open pathways, latest snapshot", col: 2, y: 170, color: MODELLING },
-        { id: "per", label: "fct_person_wl_current_count_total", grain: "one row per person", col: 3, y: 110, color: REPORTING },
-        { id: "prov", label: "fct_provider_wl_current_count_total", grain: "one row per provider", col: 3, y: 230, color: REPORTING },
-        { id: "dash", label: "wl_waiting_times_dashboard", grain: "the shape the dashboard needs", col: 4, y: 230, color: PUBLISHED, illustrative: true },
+        { id: "stg", label: "stg_wl_openpathways_data", grain: "typed, latest resubmission", col: 1, y: 150, color: STAGING },
+        { id: "int", label: "int_wl_current", grain: "open pathways, latest snapshot", col: 2, y: 150, color: MODELLING },
+        { id: "per", label: "fct_person_wl_current_count_total", grain: "one row per person", col: 3, y: 70, color: REPORTING },
+        { id: "prov", label: "fct_provider_wl_current_count_total", grain: "one row per provider", col: 3, y: 150, color: REPORTING },
+        { id: "dash", label: "wl_waiting_times_dashboard", grain: "the shape the dashboard needs", col: 4, y: 150, color: PUBLISHED, illustrative: true },
       ]}
       edges={[
         ["src", "raw"],
