@@ -116,10 +116,12 @@ export default function Page() {
         </tbody>
       </table>
       <p>
-        One dashboard changes in a burst while it&apos;s being built, then
-        settles. But new products are built all the time, each with its own
-        burst, so the product layer as a whole is always moving. The
-        definitions underneath stay put.
+        A single dashboard changes a lot while it&apos;s being built, then
+        mostly settles. But new products keep arriving, each with its own burst
+        of change, so the product layer as a whole never stops moving. That
+        gives the goal: stable foundations that change only as often as they
+        need to, supporting a product layer on top that can move as fast as
+        its users want.
       </p>
       <p>
         The speeds line up with how much depends on each part. The register
