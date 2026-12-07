@@ -518,9 +518,10 @@ export default function Page() {
         flowcharts; they&apos;ll be obvious.
       </LessonQuote>
       <p>
-        In 1975, flowcharts were how programs were explained to the people who
-        maintained them, so Brooks was talking about documentation: describe
-        the data and the reader can work out the logic. Swap
+        Brooks wrote this in 1975, when flowcharts were how programs were
+        explained to the people who maintained them. So he was talking about
+        documentation: describe the data and the reader can work out the
+        logic. Swap
         &quot;flowcharts&quot; for &quot;SQL&quot; and it describes a dbt
         project.
       </p>
