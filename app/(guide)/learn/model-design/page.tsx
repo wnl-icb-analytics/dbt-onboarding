@@ -518,33 +518,33 @@ export default function Page() {
         flowcharts; they&apos;ll be obvious.
       </LessonQuote>
       <p>
-        Brooks was writing about programs in 1975. Swap &quot;flowcharts&quot;
-        for &quot;SQL&quot; and it describes a dbt project.
+        Brooks wrote this in 1975, when flowcharts were how programs were
+        explained to the people who maintained them. So he was talking about
+        documentation: describe the data and the reader can work out the
+        logic. Swap
+        &quot;flowcharts&quot; for &quot;SQL&quot; and it describes a dbt
+        project.
       </p>
       <p>
-        His point goes further than documentation. He was arguing that the
-        shape of the data is the design: once you know exactly what the tables
-        hold, the logic that fills them is mostly obvious. A few lines later he
-        puts it more bluntly: &quot;Representation is the essence of
-        programming.&quot;
+        It&apos;s also a point about design. A few lines later he puts it more
+        bluntly: &quot;Representation is the essence of programming.&quot;
+        Decide the table before writing the query. Settle what one row is, who
+        qualifies and as of when, and most of the SQL follows: the grain tells
+        you what to group by, the population what to filter on, and the time
+        basis which dates to compare. When a model is hard to write, the
+        problem is often that nobody has decided what one row should be.
       </p>
       <p>
-        For a dbt model, that means deciding the table before writing the
-        query. Settle what one row is, who qualifies and as of when, and most
-        of the SQL follows. The grain tells you what to group by. The population
-        tells you what to filter on. The time basis tells you which dates to
-        compare against. When a model is hard to write or hard to read, the
-        problem is often not the SQL. Nobody has decided what one row should
-        be.
-      </p>
-      <p>
-        It works for readers too. A table with clearly defined rows, which
-        keeps the evidence behind each result, explains its own logic.{" "}
+        Get that right and the model explains itself.{" "}
         <code>fct_person_asthma_register</code> carries each person&apos;s
         latest diagnosis, resolution and medication dates next to{" "}
-        <code>is_on_register</code>. A reader can check why someone is on the
-        register, and whether the model answers their question, without opening
-        the SQL.
+        <code>is_on_register</code>, so a reader can check a result without
+        opening the SQL. A well-designed project shouldn&apos;t need long
+        documents to explain how its models fit together. Each table&apos;s
+        name, primary key and short YAML description, plus a look at the rows
+        themselves, should be enough. If a
+        model, or a family of models, needs pages of explanation, the design
+        usually isn&apos;t clear yet.
       </p>
 
       <h3 id="population-time-and-grain-define-one-row">
@@ -1171,11 +1171,13 @@ left join {{ ref('fct_person_gp_recent') }} as gp
       </p>
       <p>
         It&apos;s worth working out which states you need before you squash
-        them into a boolean. A
-        model might keep a result like <code>met</code>, <code>not_met</code>,{" "}
-        <code>insufficient_data</code> or <code>not_applicable</code>, alongside
-        a simpler flag for consumers who only want yes or no. That stops a
-        missing record turning into a clinical conclusion.
+        them into a boolean. The NICE blood pressure indicators in{" "}
+        <code>fct_person_bp_control_nice_indicators</code> do this. They keep{" "}
+        <code>is_in_numerator</code> for consumers who only want yes or no,
+        and an <code>indicator_status</code> that says why:{" "}
+        <code>ACHIEVED</code>, <code>ABOVE_TARGET</code>,{" "}
+        <code>NOT_RECORDED_IN_PERIOD</code> or <code>NOT_ASSESSABLE</code>. A
+        missing or unusable reading never turns into a clinical conclusion.
       </p>
       <FourStates />
       <p>
