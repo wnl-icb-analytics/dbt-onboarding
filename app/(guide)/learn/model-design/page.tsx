@@ -66,9 +66,10 @@ export default function Page() {
       <p>
         Look closer and the dashboard makes several claims, and they don&apos;t
         change at the same pace. The register definition changes when clinical
-        guidance or QOF business rules change, usually once a year. Prescribing
-        measures change when guidance on medicines changes, such as a new SABA
-        overuse threshold. Ethnicity and practice describe the people in those
+        guidance or QOF business rules change, usually once a year. The SABA codes
+        behind the prescribing measures change with every SNOMED release, every
+        few weeks, while the measures themselves only change when prescribing
+        guidance does. Ethnicity and practice describe the people in those
         facts, and the rules that derive them hardly change at all. The
         dashboard changes whenever its users ask for something, which can be
         every few weeks.
@@ -540,7 +541,10 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         If several models depend on a business definition, it needs one owner.
         A code set is part of a clinical definition, so reference the
         project&apos;s managed code sets instead of copying codes into each
-        model. A maintained provider mapping works the same way. A change to the
+        model. The SABA codes from the asthma example change every few weeks.
+        Held in a code set, each update is one change that every measure
+        picks up, and none of their SQL has to be edited. A maintained provider
+        mapping works the same way. A change to the
         shared input then gets reviewed once, and the DAG shows everything that
         depends on it.
       </p>

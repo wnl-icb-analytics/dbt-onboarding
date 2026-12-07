@@ -2,8 +2,9 @@ const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "
 
 /** illustrative year: indexes into MONTHS where each concept changes */
 const ROWS: { label: string; model: string; changes: number[] }[] = [
+  { label: "SABA codes", model: "shared code sets", changes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
   { label: "Dashboard layout and filters", model: "asthma_dashboard_base", changes: [1, 2, 4, 5, 7, 8, 10, 11] },
-  { label: "Prescribing measures", model: "prescribing facts", changes: [3, 9] },
+  { label: "Prescribing measures", model: "prescribing facts", changes: [3] },
   { label: "Register definition", model: "fct_person_asthma_register", changes: [0] },
   { label: "Ethnicity and practice rules", model: "dim_ models", changes: [] },
 ];
