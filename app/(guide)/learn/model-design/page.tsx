@@ -64,10 +64,53 @@ export default function Page() {
 
       <h3>Slow definitions, fast products</h3>
       <p>
-        Layering works because the parts of an analytical product change at
-        very different speeds. A few definitions change rarely. The products
-        built on them change all the time. Keeping the two apart means each can
-        move at its own pace.
+        Layering works because of an asymmetry. The definitions at the bottom of
+        the stack change rarely, and many things depend on them. The products at
+        the top change often, and almost nothing depends on them.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th />
+            <th>Slow: shared definitions</th>
+            <th>Fast: products</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>How often it changes</td>
+            <td>Once a year or less</td>
+            <td>Every few weeks</td>
+          </tr>
+          <tr>
+            <td>What triggers a change</td>
+            <td>Clinical guidance, QOF business rules</td>
+            <td>A request from the product&apos;s users</td>
+          </tr>
+          <tr>
+            <td>Who has to agree</td>
+            <td>Clinical leads and domain owners</td>
+            <td>The product&apos;s users</td>
+          </tr>
+          <tr>
+            <td>What depends on it</td>
+            <td>Every product that counts asthma</td>
+            <td>Usually one dashboard</td>
+          </tr>
+          <tr>
+            <td>Cost of a mistake</td>
+            <td>Every downstream count is wrong</td>
+            <td>One dashboard looks wrong</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Layering lines these up: the things that change least carry the most
+        dependents, and the things that change most carry the fewest. Mix them
+        in one place and every fast change has to pass through a slow
+        definition. Either each dashboard tweak gets the review a clinical
+        definition deserves, which is slow, or it gets the review a dashboard
+        tweak deserves, which is risky.
       </p>
       <p>
         The asthma dashboard shows the gap. The register definition changes when
