@@ -54,11 +54,12 @@ export default function Page() {
         models. This lesson looks at why they&apos;re built the way they are.
       </p>
       <p>
-        You could write one query that reaches into clinical records, medication
-        orders and registration data and returns exactly those columns. It might
-        close the ticket. But the dashboard would then own every concept it
-        touches, and the next person who needs the asthma register would have to
-        dig it out of a dashboard query.
+        The quickest route is a single query or model that reaches into clinical
+        records, medication orders and registration data and returns exactly
+        those columns. It would close the ticket. The cost comes later. If the
+        register&apos;s rules are written inside that query, that&apos;s the only
+        place they exist. The next person who needs the asthma register has to
+        dig it out of a dashboard query, or write their own and hope it matches.
       </p>
 
       <h3>Each part changes at its own speed</h3>
