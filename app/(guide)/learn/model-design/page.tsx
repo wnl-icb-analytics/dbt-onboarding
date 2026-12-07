@@ -8,6 +8,12 @@ import { LessonQuote } from "@/components/LessonQuote";
 import { MartShapeCompare } from "@/components/MartShapeCompare";
 import { AsthmaLayers } from "@/components/AsthmaLayers";
 import { ChangeCadence } from "@/components/ChangeCadence";
+import {
+  FourStates,
+  PopulationNesting,
+  ScopeLevels,
+  TimeBasisTimeline,
+} from "@/components/ModelDesignDiagrams";
 
 export const metadata: Metadata = { title: "Designing models" };
 
@@ -260,6 +266,7 @@ export default function Page() {
         population, and every version would pass a uniqueness test on the person
         key.
       </p>
+      <PopulationNesting />
 
       <h3>Say which point in time the rows describe</h3>
       <p>
@@ -296,6 +303,7 @@ export default function Page() {
           </tr>
         </tbody>
       </table>
+      <TimeBasisTimeline />
       <p>
         Population health trips over this all the time. Someone&apos;s current
         practice may not be the practice responsible for them at the end of the
@@ -770,6 +778,7 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         that rule can live in a shared model, even though it&apos;s an
         organisational decision rather than a fact about the source data.
       </p>
+      <ScopeLevels />
       <p>
         Programme rules are narrower. A respiratory programme might define its
         own labels, priority groups, thresholds and reporting periods. All of
@@ -811,6 +820,7 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         a simpler flag for consumers who only want yes or no. That stops a
         missing record turning into a clinical conclusion.
       </p>
+      <FourStates />
       <p>
         The population rule should say how nulls, missing evidence, exclusions
         and unresolved cases affect inclusion. Those decisions need tests, just
