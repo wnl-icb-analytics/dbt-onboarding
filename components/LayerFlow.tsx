@@ -12,7 +12,8 @@ type Node = {
   illustrative?: boolean;
 };
 
-type Column = { title: string; sub: string; color: string };
+/** db: the Snowflake database the layer builds into */
+type Column = { title: string; sub: string; db: string; color: string };
 
 const W = 230;
 const H = 46;
@@ -37,9 +38,12 @@ function edgePath(a: Node, b: Node): string {
   return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
 }
 
+/** room above the nodes for the column header */
+const TOP = 34;
+
 function LayerFlow({
   columns,
-  nodes,
+  nodes: rawNodes,
   edges,
   label,
   caption,
@@ -51,17 +55,34 @@ function LayerFlow({
   label: string;
   caption: string;
 }) {
-  const height = Math.max(...nodes.map((n) => n.y)) + H + 24;
+  const nodes = rawNodes.map((n) => ({ ...n, y: n.y + TOP }));
+  const height = Math.max(...nodes.map((n) => n.y)) + H + 28;
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-paper-warm/50">
       <Expandable label={label}>
         <svg viewBox={`0 0 1120 ${height}`} className="w-full" role="img" aria-label={label}>
           {columns.map((c, i) => (
             <g key={c.title}>
-              <text x={COL_X[i]} y={26} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
+              {/* one band per Snowflake database */}
+              <rect
+                x={COL_X[i] - 10}
+                y={6}
+                width={W + 20}
+                height={height - 12}
+                rx={12}
+                fill={c.color}
+                fillOpacity={0.05}
+                stroke={c.color}
+                strokeOpacity={0.35}
+                strokeDasharray="2 3"
+              />
+              <text x={COL_X[i]} y={28} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
                 {c.title}
               </text>
-              <text x={COL_X[i]} y={44} fontSize="11" fill="var(--ink-faint)" fontFamily="var(--font-mono-jb), monospace">
+              <text x={COL_X[i]} y={47} fontSize="11" fontWeight="700" fill="var(--ink-soft)" fontFamily="var(--font-mono-jb), monospace">
+                ❄ {c.db}
+              </text>
+              <text x={COL_X[i]} y={64} fontSize="11" fill="var(--ink-faint)" fontFamily="var(--font-mono-jb), monospace">
                 {c.sub}
               </text>
             </g>
@@ -104,15 +125,14 @@ function LayerFlow({
         </svg>
       </Expandable>
       <figcaption className="border-t border-line px-4 py-2 text-center font-mono text-[11px] text-ink-faint">
-        {caption} · click to expand
+        {caption} · each band is a Snowflake database · click to expand
       </figcaption>
     </figure>
   );
 }
 
-const STAGE_COL: Column = { title: "Clean the source", sub: "stg_ · same for every use", color: STAGING };
-const MODEL_COL: Column = { title: "Prepare evidence", sub: "int_ · feeds other models", color: MODELLING };
-const PRODUCT_COL: Column = { title: "Assemble a product", sub: "published · one audience", color: PUBLISHED };
+const STAGE_COL: Column = { title: "Clean the source", db: "STAGING", sub: "stg_ · same for every use", color: STAGING };
+const MODEL_COL: Column = { title: "Prepare evidence", db: "MODELLING", sub: "int_ · feeds other models", color: MODELLING };
 
 /** simplified slice of dbt-analytics; asthma_dashboard_base is illustrative */
 export function AsthmaLayers() {
@@ -123,8 +143,8 @@ export function AsthmaLayers() {
       columns={[
         STAGE_COL,
         MODEL_COL,
-        { title: "Define the concept", sub: "fct_ / dim_ · analysts query these", color: REPORTING },
-        PRODUCT_COL,
+        { title: "Define the concept", db: "REPORTING", sub: "fct_ / dim_ · analysts query these", color: REPORTING },
+        { title: "Assemble a product", db: "PUBLISHED_REPORTING__DIRECT_CARE", sub: "one audience", color: PUBLISHED },
       ]}
       nodes={[
         { id: "obs", label: "stg_olids_observation", grain: "one row per observation", col: 0, y: 70, color: STAGING },
@@ -161,8 +181,8 @@ export function SusLayers() {
       columns={[
         STAGE_COL,
         MODEL_COL,
-        { title: "Define the concept", sub: "obt_ / fct_ · analysts query these", color: REPORTING },
-        PRODUCT_COL,
+        { title: "Define the concept", db: "REPORTING", sub: "obt_ / fct_ · analysts query these", color: REPORTING },
+        { title: "Assemble a product", db: "PUBLISHED_REPORTING__*", sub: "one audience · split by legal basis", color: PUBLISHED },
       ]}
       nodes={[
         { id: "spell", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 0, y: 70, color: STAGING },
