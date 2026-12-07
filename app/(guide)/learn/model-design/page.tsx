@@ -7,7 +7,6 @@ import { Callout } from "@/components/Callout";
 import { LessonQuote } from "@/components/LessonQuote";
 import { MartShapeCompare } from "@/components/MartShapeCompare";
 import { AsthmaLayers } from "@/components/AsthmaLayers";
-import { ChangeCadence } from "@/components/ChangeCadence";
 import {
   FourStates,
   PopulationNesting,
@@ -78,20 +77,54 @@ export default function Page() {
         parts of an analytical product don&apos;t change at the same speed, and
         the slowest parts are the ones everything else depends on.
       </p>
+      <p>Take the parts of the asthma dashboard:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Changes when</th>
+            <th>How often</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SABA codes</td>
+            <td>A new SNOMED release</td>
+            <td>Every few weeks</td>
+          </tr>
+          <tr>
+            <td>Dashboard layout and filters</td>
+            <td>Its users ask for something</td>
+            <td>Constantly while it&apos;s built, then rarely</td>
+          </tr>
+          <tr>
+            <td>Prescribing measures</td>
+            <td>Prescribing guidance changes</td>
+            <td>Occasionally</td>
+          </tr>
+          <tr>
+            <td>Register definition</td>
+            <td>QOF business rules or clinical guidance change</td>
+            <td>About once a year</td>
+          </tr>
+          <tr>
+            <td>Ethnicity and practice rules</td>
+            <td>The derivation itself is revised</td>
+            <td>Hardly ever</td>
+          </tr>
+        </tbody>
+      </table>
       <p>
-        Take the asthma dashboard. The register definition changes when
-        clinical guidance or QOF business rules change, usually once a year.
-        The SABA codes behind the prescribing measures change with every SNOMED
-        release, every few weeks, while the measures themselves only change when
-        prescribing guidance does. Ethnicity and practice rules hardly change at
-        all. The dashboard changes whenever its users ask for something, which
-        can be every few weeks.
+        One dashboard changes in a burst while it&apos;s being built, then
+        settles. But new products are built all the time, each with its own
+        burst, so the product layer as a whole is always moving. The
+        definitions underneath stay put.
       </p>
-      <ChangeCadence />
       <p>
         The speeds line up with how much depends on each part. The register
         changes about once a year, and every product that counts asthma relies
-        on it. The dashboard changes every few weeks, and nothing relies on it.
+        on it. The dashboard changes most while it&apos;s new, and nothing
+        relies on it.
       </p>
       <table>
         <thead>
@@ -105,7 +138,7 @@ export default function Page() {
           <tr>
             <td>How often it changes</td>
             <td>Once a year or less</td>
-            <td>Every few weeks</td>
+            <td>Constantly while being built, then on request</td>
           </tr>
           <tr>
             <td>What triggers a change</td>
