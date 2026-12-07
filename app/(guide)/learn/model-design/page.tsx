@@ -440,13 +440,16 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         ever-changing user questions.
       </LessonQuote>
       <p>
-        Kimball wrote this in 1997, arguing against the entity-relationship
-        designs of the time. Those split data into many small tables so that
-        each value is stored once. That suits systems that write data, but it
-        makes reading hard: a simple question means knowing how to join a dozen
-        tables. Kimball&apos;s answer was to shape reporting tables for the
-        people reading them, with a few facts surrounded by descriptive
-        dimensions.
+        Kimball wrote this in 1997, arguing against using entity-relationship
+        designs for reporting. Those designs come from application databases,
+        such as the one behind a GP clinical system. They split data into many
+        small tables so that each value is stored once, which keeps thousands of
+        small updates fast and consistent. An analytical warehouse has the
+        opposite workload: data arrives in batches, and queries read across
+        millions of rows at once. Answering a simple question from a design
+        built for updates means knowing how to join a dozen tables.
+        Kimball&apos;s answer was to shape warehouse tables for the people
+        reading them, with a few facts surrounded by descriptive dimensions.
       </p>
       <p>
         &quot;Only viable&quot; overstates it, but his two goals still hold.
