@@ -541,7 +541,8 @@ export default function Page() {
         <code>is_on_register</code>, so a reader can check a result without
         opening the SQL. A well-designed project shouldn&apos;t need long
         documents to explain how its models fit together. Each table&apos;s
-        name, primary key and short YAML description should be enough. If a
+        name, primary key and short YAML description, plus a look at the rows
+        themselves, should be enough. If a
         model needs pages of explanation, the design usually isn&apos;t clear
         yet.
       </p>
