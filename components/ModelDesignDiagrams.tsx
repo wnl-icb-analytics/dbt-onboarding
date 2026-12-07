@@ -98,78 +98,104 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 /** one person, one year: what each time basis reports */
 export function TimeBasisTimeline() {
-  const answers = [
+  const pct = (month: number) => `${(month / 12) * 100}%`;
+  const rows = [
     {
       basis: "Current",
-      when: "built in December",
-      says: "Practice B · on the register",
-      tone: "border-line",
+      asks: "Where are they now?",
+      answer: "Practice B · on the register",
+      tone: undefined,
     },
     {
       basis: "Historical",
-      when: "every interval",
-      says: "Practice A Jan–Sep · Practice B from Oct",
-      tone: "border-line",
+      asks: "Where have they been, and when?",
+      answer: "Practice A Jan–Sep, then B · on the register from June",
+      tone: undefined,
     },
     {
       basis: "Point in time",
-      when: "as of 31 March",
-      says: "Practice A · not on the register",
-      tone: "border-layer-staging",
+      asks: "Where were they on 31 March?",
+      answer: "Practice A · not on the register yet",
+      tone: "var(--color-layer-staging)",
     },
     {
-      basis: "Today's register + snapshot_date",
-      when: "labelled 31 March",
-      says: "Practice B · on the register ✗",
-      tone: "border-flame",
+      basis: "Today's register, stamped 31 March",
+      asks: "Claims to answer the 31 March question",
+      answer: "Practice B · on the register",
+      note: "✗ today's answer with an old date on it",
+      tone: "var(--color-flame-deep)",
     },
   ];
 
   return (
     <Frame
-      kicker="One person · one year"
-      title="Registered at Practice A, moved to Practice B in October, diagnosed with asthma in June."
+      kicker="One person · one year · four answers"
+      title="Which practice is this person with, and are they on the asthma register? The answer depends on when you ask."
       accent="var(--color-layer-staging)"
     >
-      <div className="overflow-x-auto">
-        <div className="min-w-[520px]">
-          <div className="grid grid-cols-12 gap-px text-center font-mono text-[10px] text-ink-faint">
+      <div className="overflow-x-auto overflow-y-hidden">
+        <div className="min-w-[560px] pb-1">
+          <div className="grid grid-cols-12 text-center font-mono text-[10px] text-ink-faint">
             {MONTHS.map((m) => (
               <span key={m}>{m}</span>
             ))}
           </div>
-          <div className="mt-1 grid grid-cols-12 gap-px">
-            <div className="col-span-9 rounded-l-md bg-layer-modelling/20 py-1 text-center text-[11px] font-medium text-ink">
-              Practice A
+
+          <div className="relative mt-1">
+            <div className="grid grid-cols-12 gap-px">
+              <div className="col-span-9 rounded-l-md bg-layer-modelling/20 py-1 text-center text-[11px] font-medium text-ink">
+                Registered at Practice A
+              </div>
+              <div className="col-span-3 rounded-r-md bg-layer-published/20 py-1 text-center text-[11px] font-medium text-ink">
+                Practice B
+              </div>
             </div>
-            <div className="col-span-3 rounded-r-md bg-layer-published/20 py-1 text-center text-[11px] font-medium text-ink">
-              Practice B
+            <div className="relative mt-1 h-6">
+              <div
+                className="absolute inset-y-0 right-0 rounded-md bg-flame/20 text-center text-[11px] font-medium leading-6 text-ink"
+                style={{ left: pct(5) }}
+              >
+                On the asthma register
+              </div>
             </div>
+
+            {/* reference and build dates */}
+            <div className="pointer-events-none absolute -bottom-5 top-0 border-l-2 border-dashed border-layer-staging" style={{ left: pct(3) }} />
+            <div className="pointer-events-none absolute -bottom-5 top-0 border-l-2 border-dashed border-ink-faint" style={{ left: "calc(100% - 2px)" }} />
           </div>
-          <div className="relative mt-1 h-6">
-            <span
-              className="absolute top-0 -translate-x-1/2 rounded-full bg-flame px-2 py-0.5 text-[10px] font-semibold text-white"
-              style={{ left: `${(5.5 / 12) * 100}%` }}
-            >
-              asthma diagnosed
+          <div className="relative mt-1 h-5 text-[10.5px] font-semibold">
+            <span className="absolute whitespace-nowrap pl-1.5 text-layer-staging" style={{ left: pct(3) }}>
+              31 March: the date asked about
             </span>
-            <span
-              className="absolute top-0 h-6 border-l-2 border-dashed border-layer-staging"
-              style={{ left: `${(3 / 12) * 100}%` }}
-              aria-label="31 March reference date"
-            />
+            <span className="absolute right-0 whitespace-nowrap pr-1.5 text-ink-faint">built in December</span>
           </div>
         </div>
       </div>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {answers.map((a) => (
-          <div key={a.basis} className={`rounded-xl border-2 bg-paper px-3 py-2 ${a.tone}`}>
-            <p className="!my-0 text-[12px] font-semibold !text-ink">
-              {a.basis} <span className="font-normal !text-ink-faint">· {a.when}</span>
-            </p>
-            <p className="!mb-0 !mt-0.5 font-mono text-[11px] !text-ink-soft">{a.says}</p>
-          </div>
-        ))}
+
+      <div className="mt-3 overflow-x-auto">
+        <table className="!my-0 w-full min-w-[520px] text-[12px]">
+          <thead>
+            <tr>
+              <th>Time basis</th>
+              <th>The question it answers</th>
+              <th>Answer for this person</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.basis}>
+                <td className="font-semibold" style={{ color: r.tone }}>
+                  {r.basis}
+                </td>
+                <td>{r.asks}</td>
+                <td style={{ color: r.tone }}>
+                  {r.answer}
+                  {"note" in r && r.note && <span className="block text-[11px]">{r.note}</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </Frame>
   );
