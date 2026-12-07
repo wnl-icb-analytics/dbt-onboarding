@@ -518,46 +518,31 @@ export default function Page() {
         flowcharts; they&apos;ll be obvious.
       </LessonQuote>
       <p>
-        Brooks was writing in 1975, and partly about documentation. Flowcharts
-        were how programs were usually explained to the people who read and
-        maintained them, and his point was that a description of the data
-        explains more than a diagram of the logic. Swap &quot;flowcharts&quot;
-        for &quot;SQL&quot; and it describes a dbt project: a model&apos;s
-        documented rows tell a reader more than its query does.
+        In 1975, flowcharts were how programs were explained to the people who
+        maintained them, so Brooks was talking about documentation: describe
+        the data and the reader can work out the logic. Swap
+        &quot;flowcharts&quot; for &quot;SQL&quot; and it describes a dbt
+        project.
       </p>
       <p>
-        It&apos;s also a point about design. He was arguing that the shape of
-        the data is the design: once you know exactly what the tables
-        hold, the logic that fills them is mostly obvious. A few lines later he
-        puts it more bluntly: &quot;Representation is the essence of
-        programming.&quot;
+        It&apos;s also a point about design. A few lines later he puts it more
+        bluntly: &quot;Representation is the essence of programming.&quot;
+        Decide the table before writing the query. Settle what one row is, who
+        qualifies and as of when, and most of the SQL follows: the grain tells
+        you what to group by, the population what to filter on, and the time
+        basis which dates to compare. When a model is hard to write, the
+        problem is often that nobody has decided what one row should be.
       </p>
       <p>
-        For a dbt model, that means deciding the table before writing the
-        query. Settle what one row is, who qualifies and as of when, and most
-        of the SQL follows. The grain tells you what to group by. The population
-        tells you what to filter on. The time basis tells you which dates to
-        compare against. When a model is hard to write or hard to read, the
-        problem is often not the SQL. Nobody has decided what one row should
-        be.
-      </p>
-      <p>
-        It works for readers too. A table with clearly defined rows, which
-        keeps the evidence behind each result, explains its own logic.{" "}
+        Get that right and the model explains itself.{" "}
         <code>fct_person_asthma_register</code> carries each person&apos;s
         latest diagnosis, resolution and medication dates next to{" "}
-        <code>is_on_register</code>. A reader can check why someone is on the
-        register, and whether the model answers their question, without opening
-        the SQL.
-      </p>
-      <p>
-        That&apos;s the standard to aim for. A well-designed project
-        shouldn&apos;t need long documents or diagrams to explain how its
-        models fit together. A reader should be able to see it from each
-        table&apos;s intent: its name, its primary key and the short
-        description in its YAML. If a model needs pages of explanation before
-        anyone can use it, the design usually isn&apos;t clear yet, and longer
-        docs won&apos;t fix that.
+        <code>is_on_register</code>, so a reader can check a result without
+        opening the SQL. A well-designed project shouldn&apos;t need long
+        documents to explain how its models fit together. Each table&apos;s
+        name, primary key and short YAML description should be enough. If a
+        model needs pages of explanation, the design usually isn&apos;t clear
+        yet.
       </p>
 
       <h3 id="population-time-and-grain-define-one-row">
