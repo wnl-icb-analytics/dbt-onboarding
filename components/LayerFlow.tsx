@@ -2,7 +2,7 @@ type Node = {
   id: string;
   label: string;
   grain: string;
-  col: 0 | 1 | 2;
+  col: 0 | 1 | 2 | 3;
   y: number;
   /** layer colour of the node's border */
   color: string;
@@ -12,9 +12,9 @@ type Node = {
 
 type Column = { title: string; sub: string; color: string };
 
-const W = 250;
+const W = 240;
 const H = 46;
-const COL_X = [16, 325, 634];
+const COL_X = [16, 276, 536, 796];
 
 const MODELLING = "var(--layer-modelling)";
 const REPORTING = "var(--layer-reporting)";
@@ -46,7 +46,7 @@ function LayerFlow({
   const height = Math.max(...nodes.map((n) => n.y)) + H + 24;
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-paper-warm/50">
-      <svg viewBox={`0 0 900 ${height}`} className="w-full" role="img" aria-label={label}>
+      <svg viewBox={`0 0 1052 ${height}`} className="w-full" role="img" aria-label={label}>
         {columns.map((c, i) => (
           <g key={c.title}>
             <text x={COL_X[i]} y={26} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
@@ -91,26 +91,38 @@ function LayerFlow({
   );
 }
 
+const STAGE_COL: Column = { title: "Clean the source", sub: "stg_ · same for every use", color: STAGING };
+const MODEL_COL: Column = { title: "Prepare evidence", sub: "int_ · feeds other models", color: MODELLING };
+const PRODUCT_COL: Column = { title: "Assemble a product", sub: "published · one audience", color: PUBLISHED };
+
 /** simplified slice of dbt-analytics; asthma_dashboard_base is illustrative */
 export function AsthmaLayers() {
   return (
     <LayerFlow
-      label="Asthma models in three layers: intermediate evidence models feed the asthma register, and the register, NICE indicators and demographics feed a published dashboard model"
+      label="Asthma models in four layers: staged OLIDS tables and code sets feed intermediate evidence models, which feed the asthma register; the register, NICE indicators and demographics feed a published dashboard model"
       caption="simplified · dashed = illustrative, not yet a model"
       columns={[
-        { title: "Prepare evidence", sub: "int_ · feeds other models", color: MODELLING },
+        STAGE_COL,
+        MODEL_COL,
         { title: "Define the concept", sub: "fct_ / dim_ · analysts query these", color: REPORTING },
-        { title: "Assemble a product", sub: "published · one audience", color: PUBLISHED },
+        PRODUCT_COL,
       ]}
       nodes={[
-        { id: "diag", label: "int_asthma_diagnoses_all", grain: "one row per observation", col: 0, y: 70, color: MODELLING },
-        { id: "meds", label: "int_asthma_medications_all", grain: "one row per order", col: 0, y: 150, color: MODELLING },
-        { id: "reg", label: "fct_person_asthma_register", grain: "one row per person on the register", col: 1, y: 110, color: REPORTING },
-        { id: "nice", label: "fct_person_asthma_nice_indicators", grain: "one row per person per indicator", col: 1, y: 190, color: REPORTING },
-        { id: "demo", label: "dim_person_demographics", grain: "one row per person", col: 1, y: 270, color: REPORTING },
-        { id: "dash", label: "asthma_dashboard_base", grain: "the shape the dashboard needs", col: 2, y: 190, color: PUBLISHED, illustrative: true },
+        { id: "obs", label: "stg_olids_observation", grain: "one row per observation", col: 0, y: 70, color: STAGING },
+        { id: "codes", label: "stg_reference_combined_codesets", grain: "one row per code per code set", col: 0, y: 150, color: STAGING },
+        { id: "ord", label: "stg_olids_medication_order", grain: "one row per order", col: 0, y: 230, color: STAGING },
+        { id: "diag", label: "int_asthma_diagnoses_all", grain: "one row per asthma observation", col: 1, y: 90, color: MODELLING },
+        { id: "meds", label: "int_asthma_medications_all", grain: "one row per asthma order", col: 1, y: 210, color: MODELLING },
+        { id: "reg", label: "fct_person_asthma_register", grain: "one row per person on the register", col: 2, y: 70, color: REPORTING },
+        { id: "nice", label: "fct_person_asthma_nice_indicators", grain: "one row per person per indicator", col: 2, y: 150, color: REPORTING },
+        { id: "demo", label: "dim_person_demographics", grain: "one row per person", col: 2, y: 230, color: REPORTING },
+        { id: "dash", label: "asthma_dashboard_base", grain: "the shape the dashboard needs", col: 3, y: 150, color: PUBLISHED, illustrative: true },
       ]}
       edges={[
+        ["obs", "diag"],
+        ["codes", "diag"],
+        ["codes", "meds"],
+        ["ord", "meds"],
         ["diag", "reg"],
         ["meds", "reg"],
         ["reg", "dash"],
@@ -125,23 +137,26 @@ export function AsthmaLayers() {
 export function SusLayers() {
   return (
     <LayerFlow
-      label="SUS admitted care in three layers: staged spells become one encounter model, which feeds a spell-grain reporting table and a person-grain summary; the spell table and the POD group mapping feed a monthly activity report"
+      label="SUS admitted care in four layers: staged spells and episodes become one encounter model, which feeds a spell-grain reporting table and a person-grain summary; the spell table and the POD group mapping feed a monthly activity report"
       caption="simplified · dashed = illustrative, not yet a model"
       columns={[
-        { title: "Prepare evidence", sub: "stg_ / int_ · feeds other models", color: MODELLING },
+        STAGE_COL,
+        MODEL_COL,
         { title: "Define the concept", sub: "obt_ / fct_ · analysts query these", color: REPORTING },
-        { title: "Assemble a product", sub: "published · one audience", color: PUBLISHED },
+        PRODUCT_COL,
       ]}
       nodes={[
-        { id: "stg", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 0, y: 70, color: STAGING },
-        { id: "int", label: "int_sus_apc_encounter", grain: "one row per spell, with labels and POD", col: 0, y: 150, color: MODELLING },
+        { id: "spell", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 0, y: 70, color: STAGING },
+        { id: "epi", label: "stg_sus_apc_spell_episodes", grain: "one row per episode", col: 0, y: 150, color: STAGING },
         { id: "pod", label: "stg_reference_pod_group_mapping", grain: "one row per POD code", col: 0, y: 230, color: STAGING },
-        { id: "obt", label: "obt_encounter_apc", grain: "one row per hospital spell", col: 1, y: 110, color: REPORTING },
-        { id: "fct", label: "fct_person_sus_apc_recent", grain: "one row per person", col: 1, y: 190, color: REPORTING },
-        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 2, y: 150, color: PUBLISHED, illustrative: true },
+        { id: "int", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 1, y: 110, color: MODELLING },
+        { id: "obt", label: "obt_encounter_apc", grain: "one row per hospital spell", col: 2, y: 70, color: REPORTING },
+        { id: "fct", label: "fct_person_sus_apc_recent", grain: "one row per person", col: 2, y: 150, color: REPORTING },
+        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 150, color: PUBLISHED, illustrative: true },
       ]}
       edges={[
-        ["stg", "int"],
+        ["spell", "int"],
+        ["epi", "int"],
         ["int", "obt"],
         ["int", "fct"],
         ["obt", "rpt"],

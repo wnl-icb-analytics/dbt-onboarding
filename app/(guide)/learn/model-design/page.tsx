@@ -267,6 +267,22 @@ export default function Page() {
 
       <AsthmaLayers />
 
+      <h3>Staging cleans each source once, for every use</h3>
+      <p>
+        <code>stg_olids_observation</code> and{" "}
+        <code>stg_olids_medication_order</code> hold every GP observation and
+        medication order, cleaned and typed the same way for everyone.{" "}
+        <code>stg_reference_combined_codesets</code> holds the code sets,
+        including the asthma diagnosis and treatment clusters. Nothing in this
+        layer knows about asthma. The same staged observations feed every
+        register in the project.
+      </p>
+      <p>
+        That&apos;s the test for staging: a change has to suit every use of the
+        source. Fixing a source&apos;s date format passes. Keeping only asthma
+        codes doesn&apos;t, because the diabetes register reads the same table.
+      </p>
+
       <h3>Intermediate models prepare the evidence</h3>
       <p>
         <code>int_asthma_diagnoses_all</code> finds asthma diagnosis and
