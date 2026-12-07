@@ -12,9 +12,9 @@ type Node = {
 
 type Column = { title: string; sub: string; color: string };
 
-const W = 240;
+const W = 230;
 const H = 46;
-const COL_X = [16, 276, 536, 796];
+const COL_X = [16, 302, 588, 874];
 
 const MODELLING = "var(--layer-modelling)";
 const REPORTING = "var(--layer-reporting)";
@@ -46,7 +46,7 @@ function LayerFlow({
   const height = Math.max(...nodes.map((n) => n.y)) + H + 24;
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-paper-warm/50">
-      <svg viewBox={`0 0 1052 ${height}`} className="w-full" role="img" aria-label={label}>
+      <svg viewBox={`0 0 1120 ${height}`} className="w-full" role="img" aria-label={label}>
         {columns.map((c, i) => (
           <g key={c.title}>
             <text x={COL_X[i]} y={26} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
@@ -75,7 +75,7 @@ function LayerFlow({
               strokeWidth={1.8}
               strokeDasharray={n.illustrative ? "5 3" : undefined}
             />
-            <text x={COL_X[n.col] + 12} y={n.y + 19} fontSize="11.5" fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
+            <text x={COL_X[n.col] + 12} y={n.y + 19} fontSize="11" fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
               {n.label}
             </text>
             <text x={COL_X[n.col] + 12} y={n.y + 35} fontSize="10.5" fill="var(--ink-soft)">
@@ -152,7 +152,7 @@ export function SusLayers() {
         { id: "int", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 1, y: 110, color: MODELLING },
         { id: "obt", label: "obt_encounter_apc", grain: "one row per hospital spell", col: 2, y: 70, color: REPORTING },
         { id: "fct", label: "fct_person_sus_apc_recent", grain: "one row per person", col: 2, y: 150, color: REPORTING },
-        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 150, color: PUBLISHED, illustrative: true },
+        { id: "rpt", label: "apc_activity_by_month", grain: "month × provider × POD group × specialty", col: 3, y: 230, color: PUBLISHED, illustrative: true },
       ]}
       edges={[
         ["spell", "int"],
