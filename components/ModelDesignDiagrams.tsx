@@ -41,10 +41,18 @@ function Frame({
 /** nested asthma populations that all pass a person-key uniqueness test */
 export function PopulationNesting() {
   const rings = [
-    { label: "Everyone in the data", rule: "" },
-    { label: "Ever coded with asthma", rule: "any AST_COD" },
-    { label: "Unresolved diagnosis", rule: "no ASTRES_COD on or after the latest diagnosis" },
-    { label: "The treated register", rule: "aged 5 or over · treated in the last 12 months" },
+    { label: "Everyone in the data", rule: "", usedBy: "" },
+    { label: "Ever coded with asthma", rule: "any AST_COD", usedBy: "" },
+    {
+      label: "Unresolved diagnosis",
+      rule: "no ASTRES_COD on or after the latest diagnosis",
+      usedBy: "NICE IND189, IND272, IND273, IND316 · aged 5 or over",
+    },
+    {
+      label: "The treated register",
+      rule: "aged 5 or over · treated in the last 12 months",
+      usedBy: "fct_person_asthma_register · NICE IND186",
+    },
   ];
 
   const render = (i: number): ReactNode => {
@@ -56,7 +64,14 @@ export function PopulationNesting() {
           last ? "border-flame bg-flame-soft" : "border-line bg-paper"
         }`}
       >
-        <p className="!my-0 text-[13px] font-semibold !text-ink">{r.label}</p>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <p className="!my-0 text-[13px] font-semibold !text-ink">{r.label}</p>
+          {r.usedBy && (
+            <span className="rounded-full border border-layer-reporting/40 bg-paper px-2 py-0.5 font-mono text-[10px] text-ink-soft">
+              used by {r.usedBy}
+            </span>
+          )}
+        </div>
         {r.rule && (
           <p className="!mb-0 !mt-0.5 font-mono text-[10.5px] !text-ink-faint">{r.rule}</p>
         )}
@@ -71,7 +86,7 @@ export function PopulationNesting() {
   return (
     <Frame
       kicker="Same grain · different populations"
-      title="Every box has one row per person. Only the population rule tells them apart."
+      title="Every box has one row per person. Only the population rule tells them apart, and more than one is a population people use."
       accent="var(--color-layer-modelling)"
     >
       {render(0)}

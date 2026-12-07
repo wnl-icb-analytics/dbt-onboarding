@@ -562,6 +562,21 @@ export default function Page() {
         key.
       </p>
       <PopulationNesting />
+      <p>
+        Several of these are useful populations in their own right. The NICE
+        asthma indicators IND189, IND272, IND273 and IND316 all start from
+        people aged 5 or over with an unresolved diagnosis, whether or not
+        they&apos;re treated. The treated register is a different, narrower
+        population. Both are right for the questions they answer. The mistake
+        is picking one when you meant the other, and a uniqueness test
+        won&apos;t catch that, because both pass it.
+      </p>
+      <p>
+        The unresolved-diagnosis population is also defined once. The four
+        indicators share it through one macro,{" "}
+        <code>nice_asthma_diagnosis_population</code>, instead of each writing
+        its own version of &quot;unresolved&quot;.
+      </p>
 
       <h3>Say which point in time the rows describe</h3>
       <p>
