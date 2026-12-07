@@ -6,6 +6,7 @@ import { Callout } from "@/components/Callout";
 import { LayerCake } from "@/components/LayerCake";
 import { LayerSorter } from "@/components/LayerSorter";
 import { LessonQuote } from "@/components/LessonQuote";
+import { WaitingListLayers } from "@/components/LayerFlow";
 
 export const metadata: Metadata = { title: "Data layers" };
 
@@ -605,6 +606,14 @@ PUBLISHED_REPORTING__SECONDARY_USE    split by legal basis
 PUBLISHED_REPORTING__PARTNER        governed partner datasets
 `}
       />
+      <p>
+        Here&apos;s the waiting-list feed from earlier, placed in those
+        databases. Raw and staging share a band because they share{" "}
+        <code>STAGING</code>. Read left to right, it&apos;s the arc from
+        source-conformed to business-conformed data that the dbt quote at the
+        top of this lesson describes.
+      </p>
+      <WaitingListLayers />
       <p>
         Development uses matching databases such as <code>DEV__STAGING</code>{" "}
         and <code>DEV__MODELLING</code>. The data lake has no development copy.

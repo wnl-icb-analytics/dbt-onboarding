@@ -4,12 +4,14 @@ type Node = {
   id: string;
   label: string;
   grain: string;
-  col: 0 | 1 | 2 | 3;
+  col: number;
   y: number;
   /** layer colour of the node's border */
   color: string;
   /** not yet a model in dbt-analytics */
   illustrative?: boolean;
+  /** a source table outside dbt */
+  source?: boolean;
 };
 
 /** db: the Snowflake database the layer builds into */
@@ -17,7 +19,8 @@ type Column = { title: string; sub: string; db: string; color: string };
 
 const W = 230;
 const H = 46;
-const COL_X = [16, 302, 588, 874];
+const GAP = 56;
+const colX = (i: number) => 16 + i * (W + GAP);
 
 const MODELLING = "var(--layer-modelling)";
 const REPORTING = "var(--layer-reporting)";
@@ -27,12 +30,12 @@ const STAGING = "var(--layer-staging)";
 function edgePath(a: Node, b: Node): string {
   if (a.col === b.col) {
     // same layer: straight down from one box to the next
-    const x = COL_X[a.col] + W / 2;
+    const x = colX(a.col) + W / 2;
     return `M ${x} ${a.y + H} L ${x} ${b.y}`;
   }
-  const x1 = COL_X[a.col] + W;
+  const x1 = colX(a.col) + W;
   const y1 = a.y + H / 2;
-  const x2 = COL_X[b.col];
+  const x2 = colX(b.col);
   const y2 = b.y + H / 2;
   const mx = (x1 + x2) / 2;
   return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
@@ -47,6 +50,7 @@ function LayerFlow({
   edges,
   label,
   caption,
+  arc = false,
 }: {
   columns: Column[];
   nodes: Node[];
@@ -54,21 +58,25 @@ function LayerFlow({
   edges: [string, string, boolean?][];
   label: string;
   caption: string;
+  /** draw the source-conformed to business-conformed arrow under the nodes */
+  arc?: boolean;
 }) {
   const nodes = rawNodes.map((n) => ({ ...n, y: n.y + TOP }));
-  const height = Math.max(...nodes.map((n) => n.y)) + H + 28;
+  const arcY = Math.max(...nodes.map((n) => n.y)) + H + 34;
+  const height = arc ? arcY + 28 : arcY - 6;
+  const width = colX(columns.length - 1) + W + 16;
   return (
     <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-paper-warm/50">
       <Expandable label={label}>
-        <svg viewBox={`0 0 1120 ${height}`} className="w-full" role="img" aria-label={label}>
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label={label}>
           {columns.map((c, i) => (
             <g key={c.title}>
               {/* one band per Snowflake database */}
               <rect
-                x={COL_X[i] - 10}
+                x={colX(i) - 10}
                 y={6}
                 width={W + 20}
-                height={height - 12}
+                height={(arc ? arcY - 16 : height) - 12}
                 rx={12}
                 fill={c.color}
                 fillOpacity={0.05}
@@ -76,13 +84,13 @@ function LayerFlow({
                 strokeOpacity={0.35}
                 strokeDasharray="2 3"
               />
-              <text x={COL_X[i]} y={28} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
+              <text x={colX(i)} y={28} fontSize="12" fontWeight="800" fill={c.color} style={{ textTransform: "uppercase", letterSpacing: "0.12em" }}>
                 {c.title}
               </text>
-              <text x={COL_X[i]} y={47} fontSize="11" fontWeight="700" fill="var(--ink-soft)" fontFamily="var(--font-mono-jb), monospace">
+              <text x={colX(i)} y={47} fontSize="11" fontWeight="700" fill="var(--ink-soft)" fontFamily="var(--font-mono-jb), monospace">
                 ❄ {c.db}
               </text>
-              <text x={COL_X[i]} y={64} fontSize="11" fill="var(--ink-faint)" fontFamily="var(--font-mono-jb), monospace">
+              <text x={colX(i)} y={64} fontSize="11" fill="var(--ink-faint)" fontFamily="var(--font-mono-jb), monospace">
                 {c.sub}
               </text>
             </g>
@@ -104,24 +112,40 @@ function LayerFlow({
           {nodes.map((n) => (
             <g key={n.id}>
               <rect
-                x={COL_X[n.col]}
+                x={colX(n.col)}
                 y={n.y}
                 width={W}
                 height={H}
-                rx={9}
+                rx={n.source ? 23 : 9}
                 fill="var(--paper)"
                 stroke={n.color}
                 strokeWidth={1.8}
                 strokeDasharray={n.illustrative ? "5 3" : undefined}
               />
-              <text x={COL_X[n.col] + 12} y={n.y + 19} fontSize="11" fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
+              <text x={colX(n.col) + 12} y={n.y + 19} fontSize={n.label.length > 32 ? "10" : "11"} fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
                 {n.label}
               </text>
-              <text x={COL_X[n.col] + 12} y={n.y + 35} fontSize="10.5" fill="var(--ink-soft)">
+              <text x={colX(n.col) + 12} y={n.y + 35} fontSize="10.5" fill="var(--ink-soft)">
                 {n.grain}
               </text>
             </g>
           ))}
+          {arc && (
+            <g>
+              <defs>
+                <marker id="arc-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink-soft)" />
+                </marker>
+              </defs>
+              <line x1={16} y1={arcY} x2={width - 20} y2={arcY} stroke="var(--ink-soft)" strokeWidth="1.5" markerEnd="url(#arc-head)" />
+              <text x={16} y={arcY + 18} fontSize="11" fontWeight="700" fill="var(--ink-soft)">
+                source-conformed: shaped by the systems that supply it
+              </text>
+              <text x={width - 20} y={arcY + 18} fontSize="11" fontWeight="700" fill="var(--ink-soft)" textAnchor="end">
+                business-conformed: shaped by definitions we agree
+              </text>
+            </g>
+          )}
         </svg>
       </Expandable>
       <figcaption className="border-t border-line px-4 py-2 text-center font-mono text-[11px] text-ink-faint">
@@ -207,6 +231,41 @@ export function SusLayers() {
         ["obt", "cxd"],
         ["demo", "cxd"],
         ["cx", "cxd"],
+      ]}
+    />
+  );
+}
+
+/** the data-layers lesson's waiting-list feed; the dashboard model is illustrative */
+export function WaitingListLayers() {
+  return (
+    <LayerFlow
+      arc
+      label="The waiting-list feed across five Snowflake databases: the source table in the data lake, raw and staging models in STAGING, the current-snapshot model in MODELLING, person and provider counts in REPORTING, and a dashboard model in published"
+      caption="simplified · dashed = illustrative, not yet built"
+      columns={[
+        { title: "Source", db: "DATA_LAKE", sub: "as delivered · outside dbt", color: "var(--layer-raw)" },
+        { title: "Raw, then staging", db: "STAGING", sub: "raw_ in DBT_RAW · stg_ per source", color: STAGING },
+        { title: "Modelling", db: "MODELLING", sub: "int_ · shared domain meaning", color: MODELLING },
+        { title: "Reporting", db: "REPORTING", sub: "fct_ · analysts query these", color: REPORTING },
+        { title: "Published", db: "PUBLISHED_REPORTING__*", sub: "one named product", color: PUBLISHED },
+      ]}
+      nodes={[
+        { id: "src", label: "WL_OpenPathways_Data", grain: "the feed, as submitted", col: 0, y: 110, color: "var(--layer-raw)", source: true },
+        { id: "raw", label: "raw_wl_wl_openpathways_data", grain: "every row, readable names", col: 1, y: 70, color: "var(--layer-raw)" },
+        { id: "stg", label: "stg_wl_openpathways_data", grain: "typed, latest resubmission", col: 1, y: 170, color: STAGING },
+        { id: "int", label: "int_wl_current", grain: "open pathways, latest snapshot", col: 2, y: 170, color: MODELLING },
+        { id: "per", label: "fct_person_wl_current_count_total", grain: "one row per person", col: 3, y: 110, color: REPORTING },
+        { id: "prov", label: "fct_provider_wl_current_count_total", grain: "one row per provider", col: 3, y: 230, color: REPORTING },
+        { id: "dash", label: "wl_waiting_times_dashboard", grain: "the shape the dashboard needs", col: 4, y: 230, color: PUBLISHED, illustrative: true },
+      ]}
+      edges={[
+        ["src", "raw"],
+        ["raw", "stg"],
+        ["stg", "int"],
+        ["int", "per"],
+        ["int", "prov"],
+        ["prov", "dash"],
       ]}
     />
   );
