@@ -368,9 +368,11 @@ export default function Page() {
       <h2>A second example: an acute activity report</h2>
       <p>
         Many analysts come to the project from acute data, and a typical SUS
-        report looks nothing like a register. A monthly admissions report
-        counts hospital activity by provider, point of delivery and specialty.
-        Its rows are events, not people.
+        report looks nothing like a register. Imagine a monthly admissions
+        report that counts hospital activity by provider, point of delivery
+        and specialty. Its rows are events, not people. As with the asthma
+        dashboard, the report is hypothetical and the models underneath it are
+        real.
       </p>
       <p>
         The quickest route is again a single query. It reads the SUS spell and
