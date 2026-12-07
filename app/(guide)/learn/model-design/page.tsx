@@ -64,7 +64,8 @@ export default function Page() {
 
       <h3>Slow definitions, fast products</h3>
       <p>
-        Layering works because of an asymmetry. The definitions at the bottom of
+        Layering works because of an asymmetry between rates of change. The
+        definitions at the bottom of
         the stack change rarely, and many things depend on them. The products at
         the top change often, and almost nothing depends on them.
       </p>
@@ -152,8 +153,8 @@ export default function Page() {
       </p>
       <p>
         If everything changed at the same speed, separating it would buy much
-        less. The difference in speed is what makes the separation worth its
-        extra models.
+        less. The asymmetry between rates of change is what makes the
+        separation worth its extra models.
       </p>
 
       <AsthmaLayers />
