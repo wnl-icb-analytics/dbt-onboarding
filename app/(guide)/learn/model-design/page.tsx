@@ -550,6 +550,15 @@ export default function Page() {
         register, and whether the model answers their question, without opening
         the SQL.
       </p>
+      <p>
+        That&apos;s the standard to aim for. A well-designed project
+        shouldn&apos;t need long documents or diagrams to explain how its
+        models fit together. A reader should be able to see it from each
+        table&apos;s intent: its name, its primary key and the short
+        description in its YAML. If a model needs pages of explanation before
+        anyone can use it, the design usually isn&apos;t clear yet, and longer
+        docs won&apos;t fix that.
+      </p>
 
       <h3 id="population-time-and-grain-define-one-row">
         Grain, population and time basis
