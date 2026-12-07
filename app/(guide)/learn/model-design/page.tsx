@@ -163,25 +163,94 @@ export default function Page() {
         </tbody>
       </table>
       <p>
-        Layering uses that asymmetry. Slow definitions sit underneath, fast
-        products are built on top, and dependencies only point downwards: the
-        dashboard depends on the register, never the reverse. Each kind of
-        change then stays where it belongs.
+        The project&apos;s{" "}
+        <Link href="/learn/data-layers">data layers</Link> are built around
+        that asymmetry. Each part of the asthma dashboard lives in the layer
+        that matches how often it changes and how much depends on it:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Layer · database</th>
+            <th>Asthma model</th>
+            <th>Changes when</th>
+            <th>What depends on it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              Published · <code>PUBLISHED_REPORTING__DIRECT_CARE</code>
+            </td>
+            <td>
+              <code>asthma_dashboard_base</code>
+            </td>
+            <td>Its users ask for something</td>
+            <td>One dashboard</td>
+          </tr>
+          <tr>
+            <td>
+              Reporting · <code>REPORTING</code>
+            </td>
+            <td>
+              <code>fct_person_asthma_register</code>
+            </td>
+            <td>QOF rules or clinical guidance change</td>
+            <td>Every product that counts asthma</td>
+          </tr>
+          <tr>
+            <td>
+              Modelling · <code>MODELLING</code>
+            </td>
+            <td>
+              <code>int_asthma_diagnoses_all</code>,{" "}
+              <code>int_asthma_medications_all</code>
+            </td>
+            <td>The way evidence is found changes</td>
+            <td>Every register and measure that uses the evidence</td>
+          </tr>
+          <tr>
+            <td>
+              Staging · <code>STAGING</code>
+            </td>
+            <td>
+              <code>stg_reference_combined_codesets</code>
+            </td>
+            <td>A new SNOMED release, as data</td>
+            <td>Every model that uses a code set</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        A change only spreads to the models downstream of it, the ones that
+        read from it. And one rule holds firm: nothing shared reads from
+        published. So a product change can never reach a shared definition,
+        while a change to a shared definition reaches every product built on
+        it:
       </p>
       <ul>
         <li>
-          <strong>A fast change stays at the top.</strong> When the
+          <strong>A change in published stays there.</strong> When the
           dashboard&apos;s users ask for a PCN breakdown and a six-month view of
-          SABA prescribing, only the dashboard model changes. The register
-          isn&apos;t touched, so nobody has to check the clinical definition
-          again.
+          SABA prescribing, only <code>asthma_dashboard_base</code> changes.
+          Nothing reads from it except the dashboard, so nothing else can break.
+          The register in <code>REPORTING</code> isn&apos;t opened, so nobody
+          has to check the clinical definition again.
         </li>
         <li>
-          <strong>A slow change is made once, at the bottom.</strong> When the
-          QOF rules change, the register is updated in{" "}
-          <code>fct_person_asthma_register</code> and every product that uses it
-          picks up the change. Nobody has to find the rule inside each dashboard
-          query.
+          <strong>A change in reporting is made once and spreads.</strong>{" "}
+          When the QOF rules change, the rule is updated in{" "}
+          <code>fct_person_asthma_register</code>. On the next run, every
+          published model built on it picks up the change. Nobody has to find
+          the rule inside each dashboard query, and the evidence models
+          don&apos;t change.
+        </li>
+        <li>
+          <strong>A code set change spreads without any edits.</strong> New
+          SABA codes arrive as rows in staging. They flow through modelling and
+          reporting to the dashboard on the next run, and nobody edits a model.
+          That&apos;s why code sets can change fastest of all and still sit at
+          the bottom: they change data, not SQL.
         </li>
       </ul>
       <p>
@@ -190,11 +259,6 @@ export default function Page() {
         moves at the pace of the fastest part. Either each dashboard tweak gets
         the review a clinical definition deserves, which is slow, or it gets the
         review a dashboard tweak deserves, which is risky.
-      </p>
-      <p>
-        Code sets look like an exception, since they change fastest of all. But
-        a code set update changes data, not SQL. The register and the measures
-        read the new codes on their next run, and nobody edits a model.
       </p>
       <p>
         If everything changed at the same speed, separating it would buy much

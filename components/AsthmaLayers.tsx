@@ -92,7 +92,7 @@ export function AsthmaLayers() {
         ))}
       </svg>
       <figcaption className="border-t border-line px-4 py-2 text-center font-mono text-[11px] text-ink-faint">
-        simplified · dashed = illustrative, not yet a model · each layer reads from the one before
+        simplified · dashed = illustrative, not yet a model
       </figcaption>
     </figure>
   );
