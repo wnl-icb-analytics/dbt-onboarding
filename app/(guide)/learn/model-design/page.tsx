@@ -879,10 +879,15 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         dimension tables and join them at query time, instead of copying them
         onto every fact row. Modern warehouses store data by column and
         compress repeated values, so copying a practice name onto a million rows
-        costs little. Joins still cost compute, and they&apos;re where analysts
-        make mistakes, because a join on the wrong key can multiply rows. So wide
-        marts keep Kimball&apos;s facts and dimensions as the design, and dbt
-        makes the routine joins in advance, in reviewed code.
+        costs little. Joins still cost compute, and every join is a chance to{" "}
+        <Link href="/learn/analytical-tables#a-join-can-change-the-grain">
+          fan out
+        </Link>
+        : if the table you join to has more than one row per key, each row
+        you started with can come back several times. So wide marts keep
+        Kimball&apos;s facts and dimensions as the design, and dbt makes the
+        routine joins in advance, once, in reviewed and tested code instead of
+        in every analyst&apos;s query.
       </p>
 
       <MartShapeCompare />
@@ -893,7 +898,11 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         selecting or summarising first. A registration history needs a date as
         well as a key, because several practices can be correct for the same
         person at different times. If a join changes the grain and the model
-        still claims one row per person, that&apos;s a bug.
+        still claims one row per person, that&apos;s a bug. A{" "}
+        <Link href="/learn/tests-and-docs#grain-tests-catch-duplicate-and-missing-keys">
+          grain test
+        </Link>{" "}
+        on the model catches it on the next build.
       </p>
       <p>
         <code>dim_person_ethnicity</code> can stay the one model that selects a
