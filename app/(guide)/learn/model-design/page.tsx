@@ -1171,11 +1171,13 @@ left join {{ ref('fct_person_gp_recent') }} as gp
       </p>
       <p>
         It&apos;s worth working out which states you need before you squash
-        them into a boolean. A
-        model might keep a result like <code>met</code>, <code>not_met</code>,{" "}
-        <code>insufficient_data</code> or <code>not_applicable</code>, alongside
-        a simpler flag for consumers who only want yes or no. That stops a
-        missing record turning into a clinical conclusion.
+        them into a boolean. The NICE blood pressure indicators in{" "}
+        <code>fct_person_bp_control_nice_indicators</code> do this. They keep{" "}
+        <code>is_in_numerator</code> for consumers who only want yes or no,
+        and an <code>indicator_status</code> that says why:{" "}
+        <code>ACHIEVED</code>, <code>ABOVE_TARGET</code>,{" "}
+        <code>NOT_RECORDED_IN_PERIOD</code> or <code>NOT_ASSESSABLE</code>. A
+        missing or unusable reading never turns into a clinical conclusion.
       </p>
       <FourStates />
       <p>

@@ -255,16 +255,16 @@ export function ScopeLevels() {
 /** four clinical states vs a boolean that hides two of them */
 export function FourStates() {
   const states = [
-    { value: "met", who: "BP recorded at 128/78", bool: "true" },
-    { value: "not_met", who: "BP recorded at 156/94", bool: "false" },
-    { value: "insufficient_data", who: "no BP reading in 12 months", bool: "false" },
-    { value: "not_applicable", who: "excluded from the measure", bool: "false" },
+    { value: "ACHIEVED", who: "latest reading 128/78", bool: "true", hidden: false },
+    { value: "ABOVE_TARGET", who: "latest reading 156/94", bool: "false", hidden: false },
+    { value: "NOT_RECORDED_IN_PERIOD", who: "no reading in the last 12 months", bool: "false", hidden: true },
+    { value: "NOT_ASSESSABLE", who: "latest reading fails validity checks", bool: "false", hidden: true },
   ];
 
   return (
     <Frame
-      kicker="Unknown is not false"
-      title="Four people, four different states. A boolean reports three of them the same way."
+      kicker="Unknown is not false · NICE blood pressure control"
+      title="Four people on the hypertension register. A boolean reports three as not achieved, but only one has a high reading."
       accent="var(--color-flame)"
     >
       <div className="overflow-x-auto">
@@ -272,13 +272,17 @@ export function FourStates() {
           <thead>
             <tr>
               <th>Person</th>
-              <th>Result kept as a state</th>
-              <th>Squashed to a boolean</th>
+              <th>
+                <code>indicator_status</code>
+              </th>
+              <th>
+                <code>is_in_numerator</code> alone
+              </th>
             </tr>
           </thead>
           <tbody>
             {states.map((s) => {
-              const hidden = s.value === "insufficient_data" || s.value === "not_applicable";
+              const hidden = s.hidden;
               return (
                 <tr key={s.value}>
                   <td>{s.who}</td>
@@ -287,7 +291,7 @@ export function FourStates() {
                   </td>
                   <td className={hidden ? "font-semibold text-flame-deep" : ""}>
                     <code>{s.bool}</code>
-                    {hidden && " · looks like a failure"}
+                    {hidden && " · reads like high blood pressure"}
                   </td>
                 </tr>
               );
