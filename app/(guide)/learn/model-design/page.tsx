@@ -23,16 +23,17 @@ export default function Page() {
     >
       <h2>Start from what the project is still missing</h2>
       <p>
-        Before you add any files, write down the decision the existing models
-        don&apos;t make yet. It might be a new time window, a clinical measure
-        nobody has built, or a new way for a product to combine models that
-        already exist.
+        While you&apos;re getting to know the project, it can help to write
+        down what the existing models don&apos;t do yet before you add any
+        files. It might be a new time window, a clinical measure nobody has
+        built, or a new way for a product to combine models that already exist.
+        Once you know the models well, you&apos;ll do this in your head.
       </p>
       <p>
-        Then run one test. Can someone describe one person who should be in the
-        population and one who shouldn&apos;t? If not, the population isn&apos;t
-        ready to become SQL. Modelling can&apos;t fix a definition nobody has
-        agreed.
+        A quick check is also worth doing early on: can someone describe one
+        person who should be in the population and one who shouldn&apos;t? If
+        not, the population probably isn&apos;t ready to become SQL. Modelling
+        can&apos;t fix a definition nobody has agreed.
       </p>
       <p>
         Say a waiting-list dashboard needs a new provider summary, and the
