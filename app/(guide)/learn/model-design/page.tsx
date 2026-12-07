@@ -178,9 +178,10 @@ export default function Page() {
         Grain, population and time basis
       </h3>
       <p>
-        Answer three questions for every model. One row per what? Which records
-        qualify? As of when? Those answers are its grain, population and time
-        basis. The{" "}
+        Every model should be able to answer three questions. One row per what?
+        Which records qualify? As of when? Those answers are its grain,
+        population and time basis. When you&apos;re new to the project, it&apos;s
+        worth writing the answers down before you write any SQL. The{" "}
         <Link href="/learn/analytical-tables">foundations chapter</Link> covers
         grain and join multiplicity. This is where you use them.
       </p>
@@ -568,8 +569,10 @@ left join {{ ref('fct_person_gp_recent') }} as gp
       <h3>Analysts rely on what a mart&apos;s rows and columns mean</h3>
       <p>
         Queries depend on a mart&apos;s name, population, time basis, grain and
-        column meanings. Before you change a mart, check whether those queries
-        would count or join rows differently afterwards.
+        column meanings. The first few times you change a shared mart, it helps
+        to stop and ask whether those queries would count or join rows
+        differently afterwards. With practice you&apos;ll spot the risky
+        changes straight away.
       </p>
       <p>
         Adding a descriptive column that keeps the grain is usually harmless.
@@ -683,9 +686,10 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         </li>
       </ul>
       <p>
-        A quick test: could an analyst choosing between your model and its
-        neighbours pick the right one from the names and descriptions alone? If
-        not, fix the names and descriptions before you add anything else.
+        A quick test can help: could an analyst choosing between your model and
+        its neighbours pick the right one from the names and descriptions alone?
+        If not, it&apos;s worth fixing the names and descriptions before you add
+        anything else.
       </p>
 
       <h3>Put each rule at the level that agreed it</h3>
@@ -730,7 +734,8 @@ left join {{ ref('fct_person_gp_recent') }} as gp
         rule that doesn&apos;t apply and an exclusion are four different states.
       </p>
       <p>
-        Work out which states you need before you squash them into a boolean. A
+        It&apos;s worth working out which states you need before you squash
+        them into a boolean. A
         model might keep a result like <code>met</code>, <code>not_met</code>,{" "}
         <code>insufficient_data</code> or <code>not_applicable</code>, alongside
         a simpler flag for consumers who only want yes or no. That stops a
@@ -774,6 +779,10 @@ left join {{ ref('fct_person_gp_recent') }} as gp
       </p>
 
       <h2>Checklist for designing a model</h2>
+      <p>
+        Once these become habit you won&apos;t need a list. While you&apos;re
+        starting out, it can help to run through it for each new model.
+      </p>
       <ol>
         <li>
           <strong>Name the domain concept.</strong> Pick out the entity, event,
