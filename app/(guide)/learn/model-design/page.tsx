@@ -62,15 +62,20 @@ export default function Page() {
         dig it out of a dashboard query, or write their own and hope it matches.
       </p>
 
-      <h3>Each part changes at its own speed</h3>
+      <h3>Slow definitions, fast products</h3>
       <p>
-        Look closer and the dashboard makes several claims, and they don&apos;t
-        change at the same pace. The register definition changes when clinical
-        guidance or QOF business rules change, usually once a year. The SABA codes
-        behind the prescribing measures change with every SNOMED release, every
-        few weeks, while the measures themselves only change when prescribing
-        guidance does. Ethnicity and practice describe the people in those
-        facts, and the rules that derive them hardly change at all. The
+        Layering works because the parts of an analytical product change at
+        very different speeds. A few definitions change rarely. The products
+        built on them change all the time. Keeping the two apart means each can
+        move at its own pace.
+      </p>
+      <p>
+        The asthma dashboard shows the gap. The register definition changes when
+        clinical guidance or QOF business rules change, usually once a year. The
+        SABA codes behind the prescribing measures change with every SNOMED
+        release, every few weeks, while the measures themselves only change when
+        prescribing guidance does. Ethnicity and practice describe the people in
+        those facts, and the rules that derive them hardly change at all. The
         dashboard changes whenever its users ask for something, which can be
         every few weeks.
       </p>
@@ -91,9 +96,21 @@ export default function Page() {
         inside each dashboard query.
       </p>
       <p>
-        So the boundaries follow how often things change. Definitions that
-        change slowly sit underneath, and the products built on them can change
-        as often as their users need.
+        So the layers follow how often things change. Slow definitions sit
+        underneath, and fast products are built on top of them. Dependencies
+        point one way: the dashboard depends on the register, never the reverse.
+        A fast change can&apos;t disturb a slow definition, and a slow change
+        reaches every product that uses it.
+      </p>
+      <p>
+        Code sets look like an exception, since they change fastest of all. But
+        a code set update changes data, not SQL. The register and the measures
+        read the new codes on their next run, and nobody edits a model.
+      </p>
+      <p>
+        If everything changed at the same speed, separating it would buy much
+        less. The difference in speed is what makes the separation worth its
+        extra models.
       </p>
 
       <AsthmaLayers />
