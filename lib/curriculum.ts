@@ -10,7 +10,7 @@ export const LEARN: NavItem[] = [
     slug: "why-dbt",
     title: "Why dbt?",
     blurb: "How a SQL query becomes a shared, repeatable model",
-    minutes: 8,
+    minutes: 16,
   },
   {
     slug: "analysts-and-dbt",
