@@ -62,8 +62,8 @@ export default function Page() {
           analyst queries <code>DATA_LAKE</code> and makes every decision
           again. Which resubmission is the latest? Which POD group and
           commissioner? Has the market forces factor already been applied to
-          the cost? Each of these is a chance to choose differently from last
-          month.
+          the cost? Each of these is a chance to choose differently from
+          someone else.
         </li>
         <li>
           <strong>Scripts travel as copies.</strong> They go round as email
