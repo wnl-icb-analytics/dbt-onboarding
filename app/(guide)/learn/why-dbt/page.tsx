@@ -50,11 +50,12 @@ export default function Page() {
           in, and the first you hear of it is a dashboard that looks wrong.
         </li>
         <li>
-          <strong>Logic is spread across stored procedures.</strong> Fifty
-          procedures each rebuild their own cleaned spells in temporary
-          tables, which vanish when they finish. Nobody can reuse or test a
-          step on its own, and checking whether last night&apos;s runs worked
-          means looking in fifty places.
+          <strong>Logic is spread across stored procedures.</strong> A
+          team&apos;s pipelines end up in dozens of procedures, each doing its
+          own cleaning and lookups in temporary tables that vanish when it
+          finishes. Nobody can reuse or test a step on its own, and checking
+          whether last night&apos;s runs worked means looking in dozens of
+          places.
         </li>
         <li>
           <strong>Every analysis starts from the raw data.</strong> Each
