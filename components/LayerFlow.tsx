@@ -12,6 +12,8 @@ type Node = {
   illustrative?: boolean;
   /** a source table outside dbt */
   source?: boolean;
+  /** the model a command selects; drawn thicker with a label */
+  selected?: string;
 };
 
 /** db: the Snowflake database the layer builds into */
@@ -132,10 +134,15 @@ function LayerFlow({
                 height={H}
                 rx={n.source ? 23 : 9}
                 fill="var(--paper)"
-                stroke={n.color}
-                strokeWidth={1.8}
+                stroke={n.selected ? "var(--flame)" : n.color}
+                strokeWidth={n.selected ? 3 : 1.8}
                 strokeDasharray={n.illustrative ? "5 3" : undefined}
               />
+              {n.selected && (
+                <text x={colX(n.col) + W} y={n.y - 6} textAnchor="end" fontSize="10.5" fontWeight="700" fill="var(--flame-deep)" fontFamily="var(--font-mono-jb), monospace">
+                  {n.selected}
+                </text>
+              )}
               <text x={colX(n.col) + 12} y={n.y + 19} fontSize={n.label.length > 32 ? "10" : "11"} fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
                 {n.label}
               </text>
@@ -280,6 +287,39 @@ export function WaitingListLayers() {
         ["int", "per"],
         ["int", "prov"],
         ["prov", "dash"],
+      ]}
+    />
+  );
+}
+
+/** the why-dbt example model and what reads it; slice of dbt-analytics */
+export function CsdsBridgingDag() {
+  return (
+    <LayerFlow
+      label="Lineage of stg_csds_bridging: it reads raw_csds_bridging, which reads the CSDS Bridging source table, and four models read it, one in modelling and three in reporting"
+      caption="simplified · four of the models that ref() stg_csds_bridging"
+      columns={[
+        { title: "Source", db: "DATA_LAKE", sub: "outside dbt", color: "var(--layer-raw)" },
+        { title: "Raw, then staging", db: "STAGING", sub: "raw_ → stg_", color: STAGING },
+        { title: "Modelling", db: "MODELLING", sub: "int_", color: MODELLING },
+        { title: "Reporting", db: "REPORTING", sub: "fct_ / dim_", color: REPORTING },
+      ]}
+      nodes={[
+        { id: "src", label: "CSDS.Bridging", grain: "as delivered", col: 0, y: 70, color: "var(--layer-raw)", source: true },
+        { id: "raw", label: "raw_csds_bridging", grain: "every row, readable names", col: 1, y: 70, color: "var(--layer-raw)" },
+        { id: "stg", label: "stg_csds_bridging", grain: "one row per CSDS person", col: 1, y: 150, color: STAGING, selected: "dbt run -s stg_csds_bridging" },
+        { id: "cur", label: "int_csds_contact_currency", grain: "one row per care contact", col: 2, y: 310, color: MODELLING },
+        { id: "con", label: "fct_csds_care_contact", grain: "one row per referral contact", col: 3, y: 70, color: REPORTING },
+        { id: "per", label: "fct_csds_person_summary", grain: "one row per CSDS person", col: 3, y: 150, color: REPORTING },
+        { id: "onw", label: "fct_csds_onward_referral", grain: "one row per onward referral", col: 3, y: 230, color: REPORTING },
+      ]}
+      edges={[
+        ["src", "raw"],
+        ["raw", "stg"],
+        ["stg", "cur"],
+        ["stg", "con"],
+        ["stg", "per"],
+        ["stg", "onw"],
       ]}
     />
   );

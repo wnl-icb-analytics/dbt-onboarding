@@ -4,6 +4,7 @@ import { LessonShell } from "@/components/LessonShell";
 import { CodeBlock } from "@/components/CodeBlock";
 import { LessonQuote } from "@/components/LessonQuote";
 import { Quiz } from "@/components/Quiz";
+import { CsdsBridgingDag } from "@/components/LayerFlow";
 import Image from "next/image";
 
 export const metadata: Metadata = { title: "Why dbt?" };
@@ -203,16 +204,25 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         for rebuilding. If you select only <code>stg_csds_bridging</code>, dbt
         expects <code>raw_csds_bridging</code> to exist already.
       </p>
+      <CsdsBridgingDag />
+      <p>
+        The graph runs both ways. Reading left, you can see what a model
+        depends on. Reading right, you can see everything that would be
+        affected if you changed it. <code>stg_csds_bridging</code> is small,
+        but several community models read it, so a change to it reaches all of
+        them.
+      </p>
       <p>
         This is what replaces the stored procedure and its temporary tables.
         Each step becomes a model of its own, with a name, a description and
-        tests, and any later model can <code>ref()</code> it. dbt Labs calls
-        this{" "}
-        <a href="https://www.getdbt.com/blog/modular-data-modeling-techniques">
-          modular data modelling
-        </a>
-        : build the shared steps once, then build on them, instead of every
-        output carrying its own copy of the whole pipeline.
+        tests, and any later model can <code>ref()</code> it. The shared steps
+        are built once and everything else builds on them, instead of every
+        output carrying its own copy of the whole pipeline. dbt&apos;s guide
+        to{" "}
+        <a href="https://docs.getdbt.com/guides/refactoring-legacy-sql">
+          refactoring legacy SQL
+        </a>{" "}
+        walks through turning code like this into modular models.
       </p>
       <p>
         That&apos;s what dbt does with a single model. The next question is
