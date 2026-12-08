@@ -4,6 +4,7 @@ import { LessonShell } from "@/components/LessonShell";
 import { CodeBlock } from "@/components/CodeBlock";
 import { LessonQuote } from "@/components/LessonQuote";
 import { Quiz } from "@/components/Quiz";
+import { SusSpellDag } from "@/components/LayerFlow";
 import Image from "next/image";
 
 export const metadata: Metadata = { title: "Why dbt?" };
@@ -15,22 +16,21 @@ export default function Page() {
       slug="why-dbt"
       kicker="Learn 01"
       title="Why dbt?"
-      lede="We use dbt to build a shared layer of Snowflake tables and views for population health, strategic commissioning and service activity. We agree what the models mean, document their definitions and test their outputs so analysts can combine them to answer new questions. This chapter follows one SQL query into that shared layer."
+      lede="Without a shared project, every analyst rebuilds the same answers from raw data, in their own copy of the SQL. dbt gives the team one place to define each answer once, test it and build on it. This chapter covers the problem it solves, what a dbt model looks like, and how the team works with it."
       minutes={8}
     >
-      <h2>Shared SQL gets harder to look after as it grows</h2>
+      <h2>SQL gets harder to look after as more people rely on it</h2>
       <p>
-        A collection of shared SQL gets harder to keep working as more people
-        rely on it. Each query might be correct on its own. The trouble sits
-        in the links between them, such as which script has to run first and
-        which tables read which, and those links usually live in
-        someone&apos;s head.
-      </p>
-      <p>
-        Every analytics team builds up SQL like this. There&apos;s the view
+        Every analytics team builds up SQL over time. There&apos;s the view
         someone made a year ago, the script that has to run before another
         script, and the &quot;FINAL_v3&quot; table nobody is sure they can
-        drop. These are the problems that come up.
+        drop. Each query might be correct on its own. The trouble sits in the
+        links between them, such as which script runs first and which tables
+        read which, and those links usually live in someone&apos;s head.
+      </p>
+      <p>
+        As more people rely on the collection, the same problems keep coming
+        up.
       </p>
       <ul>
         <li>
@@ -51,23 +51,41 @@ export default function Page() {
           in, and the first you hear of it is a dashboard that looks wrong.
         </li>
         <li>
-          <strong>Every script builds everything from scratch.</strong> Each
-          one does its own source cleaning, lookups and business logic. The
-          same column ends up cleaned three different ways in three outputs.
+          <strong>Logic is spread across stored procedures.</strong> A
+          team&apos;s pipelines end up in dozens of procedures, each doing its
+          own cleaning and lookups in temporary tables that vanish when it
+          finishes. Nobody can reuse or test a step on its own, and checking
+          whether last night&apos;s runs worked means looking in dozens of
+          places.
         </li>
         <li>
-          <strong>Everyone works alone.</strong>{" "}
-          Logic lives in personal
-          worksheets and scripts. Five people hold five slightly different
-          definitions of &quot;current registration&quot;. There&apos;s no
-          record of who changed what, and the work leaves when its author does.
+          <strong>Every analysis starts from the raw data.</strong> Each
+          analyst queries <code>DATA_LAKE</code> and makes every decision
+          again. Which resubmission is the latest? Which POD group and
+          commissioner? Has the market forces factor already been applied to
+          the cost? Each of these is a chance to choose differently from
+          someone else.
+        </li>
+        <li>
+          <strong>Scripts travel as copies.</strong> They go round as email
+          attachments and Teams messages, and everyone adds their own edits.
+          Soon there are five versions of the same query, and nobody knows
+          which one produced last month&apos;s figures.
         </li>
       </ul>
       <p>
         Each script was probably a reasonable answer to a real request. The
-        trouble grows with the number of people who depend on the collection,
-        and the team needs one shared way to handle dependencies, tests and
-        review.
+        cost builds up across them. The same cleaning, lookups and hard-won
+        fixes get worked out again for every new request. When an analyst
+        finally discovers why a figure looked wrong, that insight stays in
+        their copy, and the next person works it out again from scratch. Two
+        reports that should agree give different numbers, and someone spends
+        days reconciling them before anyone trusts either. When an analyst
+        leaves, what they learned about the data leaves with them.
+      </p>
+      <p>
+        None of these is really a SQL problem. They&apos;re problems of many people
+        working on the same code.
       </p>
       <LessonQuote
         attribution="Tristan Handy, co-creator of dbt and founder of dbt Labs"
@@ -88,28 +106,40 @@ export default function Page() {
         to work out the build order and show which outputs depend on each
         model.
       </p>
+      <p>
+        The second idea is the one you&apos;ll use every day, so it&apos;s
+        worth seeing first.
+      </p>
 
       <h2>A SQL model is one SELECT statement in a file</h2>
       <p>
-        A SQL model is a <code>.sql</code> file holding one SELECT statement.
-        The SELECT describes the rows and columns you want, and dbt builds the
-        table or view that holds them. dbt also supports{" "}
+        In dbt, each piece of logic is a model. A SQL model is a{" "}
+        <code>.sql</code> file holding one SELECT statement. The SELECT
+        describes the rows and columns you want, and dbt builds the table or
+        view that holds them. dbt also supports{" "}
         <Link href="/advanced/python-models">Python models</Link>, which have
-        their own page. Here&apos;s a small model from our project:
+        their own page. Here&apos;s part of the model that stages SUS admitted patient care
+        spells:
       </p>
       <CodeBlock
         lang="sql"
-        title="models/staging/commissioning/csds/stg_csds_bridging.sql"
+        title="models/staging/commissioning/sus/stg_sus_apc_spell.sql · simplified"
         code={`
 select
-    person_id,
-    {{ consistent_sk_patient_id_format('pseudo_nhs_number') }} as sk_patient_id
-from {{ ref('raw_csds_bridging') }}
+    primarykey_id,
+    {{ consistent_sk_patient_id_format('spell_patient_identity_nhs_number_value_pseudo') }} as sk_patient_id,
+    spell_admission_date::date as spell_admission_date,
+    spell_discharge_date::date as spell_discharge_date
+from {{ ref('raw_sus_apc_spell') }}
+qualify row_number() over (
+    partition by primarykey_id
+    order by system_transaction_cds_activity_date desc nulls last
+) = 1
 `}
       />
       <p>
-        Look at what&apos;s missing. There&apos;s no CREATE TABLE, no DROP and
-        no database or schema name. <strong>You describe the result, and dbt
+        Notice what the file leaves out. There&apos;s no CREATE TABLE, no DROP
+        and no database or schema name. <strong>You describe the result, and dbt
         produces the object.</strong>
       </p>
       <p>
@@ -117,15 +147,20 @@ from {{ ref('raw_csds_bridging') }}
         dbt lets you write inside SQL. dbt fills in the Jinja first, so
         Snowflake only ever sees plain SQL. This model has two pieces of
         Jinja.{" "}
-        <code>ref(&apos;raw_csds_bridging&apos;)</code> points at another
+        <code>ref(&apos;raw_sus_apc_spell&apos;)</code> points at another
         model. <code>consistent_sk_patient_id_format</code> is a macro, a
         reusable snippet of SQL shared across the project. This one turns the
         pseudonymised NHS number into text, and turns blanks and the
         placeholder value 1 into nulls.
       </p>
       <p>
-        When you run <code>dbt run -s stg_csds_bridging</code>, two things
-        happen:
+        The <code>qualify</code> line is plain SQL. It keeps only the latest
+        submitted version of each spell, one of the decisions from the list at
+        the top of this page, settled once for everyone who uses SUS spells.
+      </p>
+      <p>
+        So how does that SELECT become a table in Snowflake? When you run{" "}
+        <code>dbt run -s stg_sus_apc_spell</code>, dbt works in two steps:
       </p>
       <ol>
         <li>
@@ -134,7 +169,10 @@ from {{ ref('raw_csds_bridging') }}
           environment you&apos;re in. That&apos;s a <code>DEV__</code>{" "}database
           while you develop, and the production one after your change merges.
           The macro becomes plain SQL. The team uses dbt&apos;s Fusion engine,
-          which can also check the rendered SQL before it runs.
+          which also checks the rendered SQL before anything runs. It flags
+          invalid SQL, a column that doesn&apos;t exist or a{" "}
+          <code>ref()</code> to a model that isn&apos;t there, so you find the
+          mistake in seconds instead of from a failed build.
         </li>
         <li>
           <strong>Run.</strong>{" "}dbt wraps the SELECT in the commands that
@@ -146,43 +184,91 @@ from {{ ref('raw_csds_bridging') }}
         lang="sql"
         title="what Snowflake receives (dev environment)"
         code={`
-create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
+create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
     select
-        person_id,
-        nullif(nullif(trim(cast(pseudo_nhs_number as varchar)), ''), '1')
-            as sk_patient_id
-    from DEV__STAGING.DBT_RAW.RAW_CSDS_BRIDGING
+        primarykey_id,
+        nullif(nullif(trim(cast(spell_patient_identity_nhs_number_value_pseudo as varchar)), ''), '1')
+            as sk_patient_id,
+        spell_admission_date::date as spell_admission_date,
+        spell_discharge_date::date as spell_discharge_date
+    from DEV__STAGING.DBT_RAW.RAW_SUS_APC_SPELL
+    qualify row_number() over (
+        partition by primarykey_id
+        order by system_transaction_cds_activity_date desc nulls last
+    ) = 1
 );
 `}
       />
       <p>
         Project configuration decides whether the wrapper is{" "}
         <code>create view</code> or <code>create table</code>, and which
-        database the object lands in. The SELECT doesn&apos;t. Staging models
-        build as views. A view is a saved query that reads its inputs each
+        database the object lands in. The SELECT doesn&apos;t. Most staging
+        models build as views, but this one is set to build as a table. A view is a saved query that reads its inputs each
         time someone queries it. A table stores the result as it was at build
         time. That choice changes how fresh the data is when you read it. It
         says nothing about whether the data is right. To see the rendered SQL
         for a model without building anything, run <code>dbt compile</code>.
       </p>
       <p>
-        Every <code>{"{{ ref('…') }}"}</code> names another model in the
-        project, and that model has its own <code>.sql</code> file. You point
+        The <code>ref()</code> call does more than fill in a table name. Every{" "}
+        <code>{"{{ ref('…') }}"}</code> names another model in the project,
+        and that model has its own <code>.sql</code> file. You point
         at a file, not a hardcoded table name.{" "}
-        <code>ref(&apos;raw_csds_bridging&apos;)</code> means &quot;whatever{" "}
-        <code>raw_csds_bridging.sql</code>{" "}builds, wherever that is&quot;. From
+        <code>ref(&apos;raw_sus_apc_spell&apos;)</code> means &quot;whatever{" "}
+        <code>raw_sus_apc_spell.sql</code>{" "}builds, wherever that is&quot;. From
         all those references dbt assembles the project&apos;s dependency graph,
-        called the <strong>DAG</strong>, and runs the models you select with
-        their dependencies first. Referencing a parent doesn&apos;t select it
-        for rebuilding. If you select only <code>stg_csds_bridging</code>, dbt
-        expects <code>raw_csds_bridging</code> to exist already.
+        called the <strong>DAG</strong>, and builds whatever you select in
+        dependency order.
+      </p>
+      <SusSpellDag />
+      <p>
+        The graph runs both ways. Reading left shows what a model depends on.
+        Reading right shows everything a change to it would affect.{" "}
+        Admitted patient care reporting and person-level activity both build
+        on <code>stg_sus_apc_spell</code>, so a change to it reaches all of
+        them.
+      </p>
+      <p>
+        Selecting a model builds only that model. <code>dbt run -s
+        stg_sus_apc_spell</code> doesn&apos;t rebuild{" "}
+        <code>raw_sus_apc_spell</code>; it expects it to exist already. A{" "}
+        <code>+</code> widens the selection along the graph, on the side you
+        put it:
+      </p>
+      <ul>
+        <li>
+          <code>+stg_sus_apc_spell</code> adds everything upstream, the models
+          it depends on.
+        </li>
+        <li>
+          <code>stg_sus_apc_spell+</code> adds everything downstream, the
+          models it would affect. After changing a model, this is how you check
+          that nothing built on it breaks.
+        </li>
+      </ul>
+      <p>
+        This is what replaces the stored procedure and its temporary tables.
+        Each step becomes a model of its own, with a name, a description and
+        tests, and any later model can <code>ref()</code> it. The shared steps
+        are built once and everything else builds on them, instead of every
+        output carrying its own copy of the whole pipeline. dbt&apos;s guide
+        to{" "}
+        <a href="https://docs.getdbt.com/guides/refactoring-legacy-sql">
+          refactoring legacy SQL
+        </a>{" "}
+        walks through turning code like this into modular models.
+      </p>
+      <p>
+        That&apos;s what dbt does with a single model. The next question is
+        where it sits in the wider platform.
       </p>
 
       <h2>dbt transforms data that&apos;s already in Snowflake</h2>
       <p>
-        Our feeds land in Snowflake before dbt touches them. dbt then builds
-        models from that data for analysis and reporting. The team&apos;s
-        pipeline has three stages, and dbt is the middle one.
+        dbt doesn&apos;t move data into Snowflake. By the time a model runs,
+        the feeds are already there, and dbt turns them into models for
+        analysis and reporting. The team&apos;s pipeline has three stages, and
+        dbt is the middle one.
       </p>
       <ol>
         <li>
@@ -206,12 +292,20 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         The <Link href="/learn/merge-to-production">production chapter</Link>{" "}
         follows a change through that process.
       </p>
+      <p>
+        The middle stage is the part the team writes, reviews and tests
+        together. How that work goes round, from a question to a tested model
+        and back to new questions, has a name.
+      </p>
 
       <h2>The analytics development lifecycle</h2>
       <p>
-        The <strong>analytics development lifecycle (ADLC)</strong>{" "}applies
-        ideas from software engineering to the way a team builds, maintains
-        and uses data. The aim is to answer questions quickly, even as more
+        Analytics work rarely ends with one answer. A figure raises a new
+        question, a stakeholder wants it every month, or another team wants
+        the same measure. dbt Labs calls the cycle that follows the{" "}
+        <strong>analytics development lifecycle (ADLC)</strong>: software
+        engineering&apos;s way of building, testing and releasing code,
+        applied to data. The aim is to answer questions quickly, even as more
         people rely on the results. An analyst should be able to find
         another team&apos;s work, understand how it produced a figure and
         judge whether the same definition fits a new question.
@@ -264,21 +358,21 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         when they refresh.
       </p>
 
-      <h2>Model the concept behind the request</h2>
+      <h2>Each shared model makes the next question quicker</h2>
       <p>
-        Does all this sound like overhead? A worksheet can be the quickest
-        way to answer a request once. But stakeholders often come back for updated
+        Does all this sound like overhead? It can be, the first time. A
+        worksheet is often the quickest way to answer a request once. But stakeholders often come back for updated
         figures, other teams ask similar questions and colleagues want to
         build on earlier work. If the SQL lives in someone&apos;s worksheet,
         you can spend more time finding the right script than answering the
         question. You might never know someone has already done the work.
       </p>
       <p>
-        In our dbt project, you can search the catalogue for what already
-        exists. Read the current model&apos;s SQL, documentation and tests
-        to decide whether its definition fits your question. Git shows who
-        wrote it and how it&apos;s changed over time. You can get started without waiting
-        for someone to send you their latest copy.
+        In the dbt project, you start by searching the catalogue for what
+        already exists. The model&apos;s SQL, documentation and tests tell you
+        whether its definition fits your question, and Git shows who wrote it
+        and how it&apos;s changed. You don&apos;t have to wait for someone to
+        send you their latest copy.
       </p>
       <p>
         As more people contribute models, the shared layer covers more of
@@ -288,9 +382,10 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         another analyst uses them to answer a new question.
       </p>
       <p>
-        <Link href="/learn/analysts-and-dbt">Analysts and dbt</Link>
-        {" · "}
-        <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>
+        The next chapter, <Link href="/learn/analysts-and-dbt">Analysts and
+        dbt</Link>, covers where analysts fit in that shared project. After
+        that, <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>{" "}
+        shows how a change goes in.
       </p>
 
       <Quiz

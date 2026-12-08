@@ -12,6 +12,8 @@ type Node = {
   illustrative?: boolean;
   /** a source table outside dbt */
   source?: boolean;
+  /** the model a command selects; drawn thicker, with the command below it */
+  selected?: string;
 };
 
 /** db: the Snowflake database the layer builds into */
@@ -132,10 +134,15 @@ function LayerFlow({
                 height={H}
                 rx={n.source ? 23 : 9}
                 fill="var(--paper)"
-                stroke={n.color}
-                strokeWidth={1.8}
+                stroke={n.selected ? "var(--flame)" : n.color}
+                strokeWidth={n.selected ? 3 : 1.8}
                 strokeDasharray={n.illustrative ? "5 3" : undefined}
               />
+              {n.selected && (
+                <text x={colX(n.col)} y={n.y + H + 16} fontSize="10.5" fontWeight="700" fill="var(--flame-deep)" fontFamily="var(--font-mono-jb), monospace">
+                  {n.selected}
+                </text>
+              )}
               <text x={colX(n.col) + 12} y={n.y + 19} fontSize={n.label.length > 32 ? "10" : "11"} fontFamily="var(--font-mono-jb), monospace" fill="var(--ink)">
                 {n.label}
               </text>
@@ -169,8 +176,13 @@ function LayerFlow({
   );
 }
 
+// one heading per layer job, shared by every layer diagram
+const SOURCE_COL: Column = { title: "Source data", db: "DATA_LAKE", sub: "as delivered · outside dbt", color: "var(--layer-raw)" };
 const STAGE_COL: Column = { title: "Clean the source", db: "STAGING", sub: "stg_ · same for every use", color: STAGING };
-const MODEL_COL: Column = { title: "Prepare evidence", db: "MODELLING", sub: "int_ · feeds other models", color: MODELLING };
+const RAW_STAGE_COL: Column = { ...STAGE_COL, sub: "raw_ → stg_ · same for every use" };
+const MODEL_COL: Column = { title: "Prepare and reuse", db: "MODELLING", sub: "int_ · built for other models", color: MODELLING };
+const MART_COL: Column = { title: "Present for analysts", db: "REPORTING", sub: "fct_ / dim_ · marts", color: REPORTING };
+const product = (db: string): Column => ({ title: "Serve one product", db, sub: "a named report or dashboard", color: PUBLISHED });
 
 /** simplified slice of dbt-analytics; asthma_dashboard_base is illustrative */
 export function AsthmaLayers() {
@@ -181,8 +193,8 @@ export function AsthmaLayers() {
       columns={[
         STAGE_COL,
         MODEL_COL,
-        { title: "Define the concept", db: "REPORTING", sub: "fct_ / dim_ · analysts query these", color: REPORTING },
-        { title: "Assemble a product", db: "PUBLISHED_REPORTING__DIRECT_CARE", sub: "one audience", color: PUBLISHED },
+        MART_COL,
+        product("PUBLISHED_REPORTING__DIRECT_CARE"),
       ]}
       nodes={[
         { id: "obs", label: "stg_olids_observation", grain: "one row per observation", col: 0, y: 70, color: STAGING },
@@ -219,8 +231,8 @@ export function SusLayers() {
       columns={[
         STAGE_COL,
         MODEL_COL,
-        { title: "Define the concept", db: "REPORTING", sub: "obt_ / fct_ · analysts query these", color: REPORTING },
-        { title: "Assemble a product", db: "PUBLISHED_REPORTING__*", sub: "one audience", color: PUBLISHED },
+        { ...MART_COL, sub: "obt_ / fct_ · marts" },
+        product("PUBLISHED_REPORTING__*"),
       ]}
       nodes={[
         { id: "spell", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 0, y: 70, color: STAGING },
@@ -258,11 +270,11 @@ export function WaitingListLayers() {
       label="The waiting-list feed across five Snowflake databases: the source table in the data lake, raw and staging models in STAGING, the current-snapshot model in MODELLING, person and provider counts in REPORTING, and a dashboard model in published"
       caption="simplified · dashed = illustrative, not yet built"
       columns={[
-        { title: "Source", db: "DATA_LAKE", sub: "as delivered · outside dbt", color: "var(--layer-raw)" },
-        { title: "Raw, then staging", db: "STAGING", sub: "raw_ in DBT_RAW · stg_ per source", color: STAGING },
-        { title: "Modelling", db: "MODELLING", sub: "int_ · shared domain meaning", color: MODELLING },
-        { title: "Reporting", db: "REPORTING", sub: "fct_ · analysts query these", color: REPORTING },
-        { title: "Published", db: "PUBLISHED_REPORTING__*", sub: "one named product", color: PUBLISHED },
+        SOURCE_COL,
+        RAW_STAGE_COL,
+        MODEL_COL,
+        { ...MART_COL, sub: "fct_ · marts" },
+        product("PUBLISHED_REPORTING__*"),
       ]}
       nodes={[
         { id: "src", label: "WL_OpenPathways_Data", grain: "the feed, as submitted", col: 0, y: 70, color: "var(--layer-raw)", source: true },
@@ -280,6 +292,36 @@ export function WaitingListLayers() {
         ["int", "per"],
         ["int", "prov"],
         ["prov", "dash"],
+      ]}
+    />
+  );
+}
+
+/** the why-dbt example model and what reads it; slice of dbt-analytics */
+export function SusSpellDag() {
+  return (
+    <LayerFlow
+      label="Lineage of stg_sus_apc_spell: it reads raw_sus_apc_spell, which reads the SUS APC spell source table. Two modelling models read it, and they feed the admitted patient care spell mart, person activity by month and the person healthcare event history"
+      caption="simplified · some of the models built on stg_sus_apc_spell"
+      columns={[SOURCE_COL, RAW_STAGE_COL, MODEL_COL, { ...MART_COL, sub: "obt_ / fct_ · marts" }]}
+      nodes={[
+        { id: "src", label: "SUS_APC.spell", grain: "as delivered", col: 0, y: 70, color: "var(--layer-raw)", source: true },
+        { id: "raw", label: "raw_sus_apc_spell", grain: "every row, readable names", col: 1, y: 70, color: "var(--layer-raw)" },
+        { id: "stg", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 1, y: 150, color: STAGING, selected: "dbt run -s stg_sus_apc_spell" },
+        { id: "enc", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 2, y: 70, color: MODELLING },
+        { id: "evt", label: "int_sus_healthcare_event", grain: "one row per spell milestone", col: 2, y: 230, color: MODELLING },
+        { id: "obt", label: "obt_encounter_apc", grain: "one row per hospital spell", col: 3, y: 70, color: REPORTING },
+        { id: "pam", label: "fct_person_activity_by_month", grain: "person activity by month", col: 3, y: 150, color: REPORTING },
+        { id: "phe", label: "fct_person_healthcare_event", grain: "one row per event, all sources", col: 3, y: 230, color: REPORTING },
+      ]}
+      edges={[
+        ["src", "raw"],
+        ["raw", "stg"],
+        ["stg", "enc"],
+        ["stg", "evt"],
+        ["enc", "obt"],
+        ["enc", "pam"],
+        ["evt", "phe"],
       ]}
     />
   );
