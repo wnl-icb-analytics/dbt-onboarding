@@ -50,9 +50,15 @@ export default function Page() {
           in, and the first you hear of it is a dashboard that looks wrong.
         </li>
         <li>
-          <strong>Every script builds everything from scratch.</strong> Each
-          one does its own source cleaning, lookups and business logic. The
-          same column ends up cleaned three different ways in three outputs.
+          <strong>Every analysis starts from the raw data.</strong> Each
+          analyst queries <code>DATA_LAKE</code> directly and writes their own
+          transformations. That means making every decision again, every time.
+          Which resubmission of a record is the latest? Which codes define the
+          condition? How do you match records to a person, and what do you do
+          with a blank or placeholder NHS number? Which practice counts as
+          current? There are dozens of these in a single analysis. Each is a
+          chance to get it wrong, or just to choose differently from the
+          colleague who answered the same question last month.
         </li>
         <li>
           <strong>Scripts travel as copies.</strong> A colleague sends their
