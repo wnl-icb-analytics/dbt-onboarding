@@ -301,8 +301,8 @@ export function WaitingListLayers() {
 export function CsdsBridgingDag() {
   return (
     <LayerFlow
-      label="Lineage of stg_csds_bridging: it reads raw_csds_bridging, which reads the CSDS Bridging source table, and four models read it, one in modelling and three in reporting"
-      caption="simplified · four of the models that ref() stg_csds_bridging"
+      label="Lineage of stg_csds_bridging: it reads raw_csds_bridging, which reads the CSDS Bridging source table, and models in modelling and reporting read it, including a costed currency mart built on the modelling step"
+      caption="simplified · some of the models built on stg_csds_bridging"
       columns={[
         SOURCE_COL,
         RAW_STAGE_COL,
@@ -317,6 +317,7 @@ export function CsdsBridgingDag() {
         { id: "con", label: "fct_csds_care_contact", grain: "one row per referral contact", col: 3, y: 70, color: REPORTING },
         { id: "per", label: "fct_csds_person_summary", grain: "one row per CSDS person", col: 3, y: 150, color: REPORTING },
         { id: "onw", label: "fct_csds_onward_referral", grain: "one row per onward referral", col: 3, y: 230, color: REPORTING },
+        { id: "ccy", label: "fct_csds_currency_contacts", grain: "one costed row per care contact", col: 3, y: 310, color: REPORTING },
       ]}
       edges={[
         ["src", "raw"],
@@ -325,6 +326,7 @@ export function CsdsBridgingDag() {
         ["stg", "con"],
         ["stg", "per"],
         ["stg", "onw"],
+        ["cur", "ccy"],
       ]}
     />
   );
