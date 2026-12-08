@@ -15,8 +15,8 @@ export const LEARN: NavItem[] = [
   {
     slug: "analysts-and-dbt",
     title: "Analysts and dbt",
-    blurb: "How you contribute safely, and who to ask about a decision",
-    minutes: 10,
+    blurb: "Where analysts add value, and how to work in a shared project",
+    minutes: 8,
   },
   {
     slug: "git-and-prs",
