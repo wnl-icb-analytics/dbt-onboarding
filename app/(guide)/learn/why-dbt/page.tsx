@@ -50,11 +50,11 @@ export default function Page() {
           in, and the first you hear of it is a dashboard that looks wrong.
         </li>
         <li>
-          <strong>Logic is locked inside stored procedures.</strong> Fifty
+          <strong>Logic is spread across stored procedures.</strong> Fifty
           procedures each rebuild their own cleaned spells in temporary
           tables, which vanish when they finish. Nobody can reuse or test a
-          step on its own, so a mistake fixed in one lives on in the other
-          forty-nine.
+          step on its own, and checking whether last night&apos;s runs worked
+          means looking in fifty places.
         </li>
         <li>
           <strong>Every analysis starts from the raw data.</strong> Each
