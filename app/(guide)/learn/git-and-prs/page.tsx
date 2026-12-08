@@ -55,7 +55,9 @@ export default function Page() {
         work="Pro Git"
         href="https://git-scm.com/book/en/v2/Distributed-Git-Distributed-Workflows"
       >
-        Git won’t let users overwrite each other.
+        With Git’s branching model, it’s possible for hundreds of developers to
+        successfully work on a single project through dozens of branches
+        simultaneously.
       </LessonQuote>
       <p>
         Each change is visible before it reaches production. You open a pull
