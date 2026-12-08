@@ -156,7 +156,10 @@ from {{ ref('raw_csds_bridging') }}
           environment you&apos;re in. That&apos;s a <code>DEV__</code>{" "}database
           while you develop, and the production one after your change merges.
           The macro becomes plain SQL. The team uses dbt&apos;s Fusion engine,
-          which can also check the rendered SQL before it runs.
+          which also checks the rendered SQL before anything runs. It flags
+          invalid SQL, a column that doesn&apos;t exist or a{" "}
+          <code>ref()</code> to a model that isn&apos;t there, so you find the
+          mistake in seconds instead of from a failed build.
         </li>
         <li>
           <strong>Run.</strong>{" "}dbt wraps the SELECT in the commands that
