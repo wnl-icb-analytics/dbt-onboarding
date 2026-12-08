@@ -4,7 +4,7 @@ import { LessonShell } from "@/components/LessonShell";
 import { CodeBlock } from "@/components/CodeBlock";
 import { LessonQuote } from "@/components/LessonQuote";
 import { Quiz } from "@/components/Quiz";
-import { CsdsBridgingDag } from "@/components/LayerFlow";
+import { SusSpellDag } from "@/components/LayerFlow";
 import Image from "next/image";
 
 export const metadata: Metadata = { title: "Why dbt?" };
@@ -118,16 +118,23 @@ export default function Page() {
         describes the rows and columns you want, and dbt builds the table or
         view that holds them. dbt also supports{" "}
         <Link href="/advanced/python-models">Python models</Link>, which have
-        their own page. Here&apos;s a small model from our project:
+        their own page. Here&apos;s part of the model that stages SUS admitted patient care
+        spells:
       </p>
       <CodeBlock
         lang="sql"
-        title="models/staging/commissioning/csds/stg_csds_bridging.sql"
+        title="models/staging/commissioning/sus/stg_sus_apc_spell.sql · simplified"
         code={`
 select
-    person_id,
-    {{ consistent_sk_patient_id_format('pseudo_nhs_number') }} as sk_patient_id
-from {{ ref('raw_csds_bridging') }}
+    primarykey_id,
+    {{ consistent_sk_patient_id_format('spell_patient_identity_nhs_number_value_pseudo') }} as sk_patient_id,
+    spell_admission_date::date as spell_admission_date,
+    spell_discharge_date::date as spell_discharge_date
+from {{ ref('raw_sus_apc_spell') }}
+qualify row_number() over (
+    partition by primarykey_id
+    order by system_transaction_cds_activity_date desc nulls last
+) = 1
 `}
       />
       <p>
@@ -140,15 +147,20 @@ from {{ ref('raw_csds_bridging') }}
         dbt lets you write inside SQL. dbt fills in the Jinja first, so
         Snowflake only ever sees plain SQL. This model has two pieces of
         Jinja.{" "}
-        <code>ref(&apos;raw_csds_bridging&apos;)</code> points at another
+        <code>ref(&apos;raw_sus_apc_spell&apos;)</code> points at another
         model. <code>consistent_sk_patient_id_format</code> is a macro, a
         reusable snippet of SQL shared across the project. This one turns the
         pseudonymised NHS number into text, and turns blanks and the
         placeholder value 1 into nulls.
       </p>
       <p>
-        So how does that SELECT become a view in Snowflake? When you run{" "}
-        <code>dbt run -s stg_csds_bridging</code>, dbt works in two steps:
+        The <code>qualify</code> line is plain SQL. It keeps only the latest
+        submitted version of each spell, one of the decisions from the list at
+        the top of this page, settled once for everyone who uses SUS spells.
+      </p>
+      <p>
+        So how does that SELECT become a table in Snowflake? When you run{" "}
+        <code>dbt run -s stg_sus_apc_spell</code>, dbt works in two steps:
       </p>
       <ol>
         <li>
@@ -172,20 +184,26 @@ from {{ ref('raw_csds_bridging') }}
         lang="sql"
         title="what Snowflake receives (dev environment)"
         code={`
-create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
+create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
     select
-        person_id,
-        nullif(nullif(trim(cast(pseudo_nhs_number as varchar)), ''), '1')
-            as sk_patient_id
-    from DEV__STAGING.DBT_RAW.RAW_CSDS_BRIDGING
+        primarykey_id,
+        nullif(nullif(trim(cast(spell_patient_identity_nhs_number_value_pseudo as varchar)), ''), '1')
+            as sk_patient_id,
+        spell_admission_date::date as spell_admission_date,
+        spell_discharge_date::date as spell_discharge_date
+    from DEV__STAGING.DBT_RAW.RAW_SUS_APC_SPELL
+    qualify row_number() over (
+        partition by primarykey_id
+        order by system_transaction_cds_activity_date desc nulls last
+    ) = 1
 );
 `}
       />
       <p>
         Project configuration decides whether the wrapper is{" "}
         <code>create view</code> or <code>create table</code>, and which
-        database the object lands in. The SELECT doesn&apos;t. Staging models
-        build as views. A view is a saved query that reads its inputs each
+        database the object lands in. The SELECT doesn&apos;t. Most staging
+        models build as views, but this one is set to build as a table. A view is a saved query that reads its inputs each
         time someone queries it. A table stores the result as it was at build
         time. That choice changes how fresh the data is when you read it. It
         says nothing about whether the data is right. To see the rendered SQL
@@ -196,33 +214,34 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         <code>{"{{ ref('…') }}"}</code> names another model in the project,
         and that model has its own <code>.sql</code> file. You point
         at a file, not a hardcoded table name.{" "}
-        <code>ref(&apos;raw_csds_bridging&apos;)</code> means &quot;whatever{" "}
-        <code>raw_csds_bridging.sql</code>{" "}builds, wherever that is&quot;. From
+        <code>ref(&apos;raw_sus_apc_spell&apos;)</code> means &quot;whatever{" "}
+        <code>raw_sus_apc_spell.sql</code>{" "}builds, wherever that is&quot;. From
         all those references dbt assembles the project&apos;s dependency graph,
         called the <strong>DAG</strong>, and builds whatever you select in
         dependency order.
       </p>
-      <CsdsBridgingDag />
+      <SusSpellDag />
       <p>
         The graph runs both ways. Reading left shows what a model depends on.
         Reading right shows everything a change to it would affect.{" "}
-        <code>stg_csds_bridging</code> is small, but several community models
-        read it, so a change to it reaches all of them.
+        Admitted patient care reporting and person-level activity both build
+        on <code>stg_sus_apc_spell</code>, so a change to it reaches all of
+        them.
       </p>
       <p>
         Selecting a model builds only that model. <code>dbt run -s
-        stg_csds_bridging</code> doesn&apos;t rebuild{" "}
-        <code>raw_csds_bridging</code>; it expects it to exist already. A{" "}
+        stg_sus_apc_spell</code> doesn&apos;t rebuild{" "}
+        <code>raw_sus_apc_spell</code>; it expects it to exist already. A{" "}
         <code>+</code> widens the selection along the graph, on the side you
         put it:
       </p>
       <ul>
         <li>
-          <code>+stg_csds_bridging</code> adds everything upstream, the models
+          <code>+stg_sus_apc_spell</code> adds everything upstream, the models
           it depends on.
         </li>
         <li>
-          <code>stg_csds_bridging+</code> adds everything downstream, the
+          <code>stg_sus_apc_spell+</code> adds everything downstream, the
           models it would affect. After changing a model, this is how you check
           that nothing built on it breaks.
         </li>

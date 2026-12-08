@@ -298,35 +298,30 @@ export function WaitingListLayers() {
 }
 
 /** the why-dbt example model and what reads it; slice of dbt-analytics */
-export function CsdsBridgingDag() {
+export function SusSpellDag() {
   return (
     <LayerFlow
-      label="Lineage of stg_csds_bridging: it reads raw_csds_bridging, which reads the CSDS Bridging source table, and models in modelling and reporting read it, including a costed currency mart built on the modelling step"
-      caption="simplified · some of the models built on stg_csds_bridging"
-      columns={[
-        SOURCE_COL,
-        RAW_STAGE_COL,
-        MODEL_COL,
-        MART_COL,
-      ]}
+      label="Lineage of stg_sus_apc_spell: it reads raw_sus_apc_spell, which reads the SUS APC spell source table. Two modelling models read it, and they feed the admitted patient care spell mart, person activity by month and the person healthcare event history"
+      caption="simplified · some of the models built on stg_sus_apc_spell"
+      columns={[SOURCE_COL, RAW_STAGE_COL, MODEL_COL, { ...MART_COL, sub: "obt_ / fct_ · marts" }]}
       nodes={[
-        { id: "src", label: "CSDS.Bridging", grain: "as delivered", col: 0, y: 70, color: "var(--layer-raw)", source: true },
-        { id: "raw", label: "raw_csds_bridging", grain: "every row, readable names", col: 1, y: 70, color: "var(--layer-raw)" },
-        { id: "stg", label: "stg_csds_bridging", grain: "one row per CSDS person", col: 1, y: 150, color: STAGING, selected: "dbt run -s stg_csds_bridging" },
-        { id: "cur", label: "int_csds_contact_currency", grain: "one row per care contact", col: 2, y: 310, color: MODELLING },
-        { id: "con", label: "fct_csds_care_contact", grain: "one row per referral contact", col: 3, y: 70, color: REPORTING },
-        { id: "per", label: "fct_csds_person_summary", grain: "one row per CSDS person", col: 3, y: 150, color: REPORTING },
-        { id: "onw", label: "fct_csds_onward_referral", grain: "one row per onward referral", col: 3, y: 230, color: REPORTING },
-        { id: "ccy", label: "fct_csds_currency_contacts", grain: "one costed row per care contact", col: 3, y: 310, color: REPORTING },
+        { id: "src", label: "SUS_APC.spell", grain: "as delivered", col: 0, y: 70, color: "var(--layer-raw)", source: true },
+        { id: "raw", label: "raw_sus_apc_spell", grain: "every row, readable names", col: 1, y: 70, color: "var(--layer-raw)" },
+        { id: "stg", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 1, y: 150, color: STAGING, selected: "dbt run -s stg_sus_apc_spell" },
+        { id: "enc", label: "int_sus_apc_encounter", grain: "one row per spell, with labels", col: 2, y: 70, color: MODELLING },
+        { id: "evt", label: "int_sus_healthcare_event", grain: "one row per spell milestone", col: 2, y: 230, color: MODELLING },
+        { id: "obt", label: "obt_encounter_apc", grain: "one row per hospital spell", col: 3, y: 70, color: REPORTING },
+        { id: "pam", label: "fct_person_activity_by_month", grain: "person activity by month", col: 3, y: 150, color: REPORTING },
+        { id: "phe", label: "fct_person_healthcare_event", grain: "one row per event, all sources", col: 3, y: 230, color: REPORTING },
       ]}
       edges={[
         ["src", "raw"],
         ["raw", "stg"],
-        ["stg", "cur"],
-        ["stg", "con"],
-        ["stg", "per"],
-        ["stg", "onw"],
-        ["cur", "ccy"],
+        ["stg", "enc"],
+        ["stg", "evt"],
+        ["enc", "obt"],
+        ["enc", "pam"],
+        ["evt", "phe"],
       ]}
     />
   );
