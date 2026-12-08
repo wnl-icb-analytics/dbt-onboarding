@@ -17,7 +17,7 @@ export default function Page() {
       kicker="Learn 01"
       title="Why dbt?"
       lede="Without a shared project, every analyst rebuilds the same answers from raw data, in their own copy of the SQL. dbt gives the team one place to define each answer once, test it and build on it. This chapter covers the problem it solves, what a dbt model looks like, and how the team works with it."
-      minutes={8}
+      minutes={16}
     >
       <h2>SQL gets harder to look after as more people rely on it</h2>
       <p>
