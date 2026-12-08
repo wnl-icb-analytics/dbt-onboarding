@@ -23,13 +23,13 @@ export default function Page() {
       <p>
         The <strong>grain</strong> of a table is what one row represents.
         Work it out before you count anything. Say someone asks how many
-        people attended an appointment at each practice. You find a table of
-        appointments, where the grain is one appointment. Counting its rows
+        people attended an outpatient appointment at each provider. You find a
+        table of SUS outpatient appointments, where the grain is one
+        appointment. Counting its rows
         sounds reasonable, but a person can attend more than once. A count of
         appointments and a count of people answer different questions, even
         when they come from the same table.
       </p>
-      <p>Every identifier on this page is made up.</p>
       <LessonQuote
         attribution="Kimball Group"
         work="Kimball Dimensional Modeling Techniques: Grain"
@@ -43,12 +43,16 @@ export default function Page() {
         Hold on to that word &quot;contract&quot;. It comes back at the end of
         this page, and it runs through the rest of the guide.
       </p>
+      <p>
+        Here are four outpatient appointments. Like every identifier on this
+        page, they&apos;re made up.
+      </p>
       <table>
         <thead>
           <tr>
             <th>appointment_id</th>
             <th>person_id</th>
-            <th>practice_code</th>
+            <th>provider_code</th>
             <th>appointment_date</th>
             <th>status</th>
           </tr>
@@ -57,28 +61,28 @@ export default function Page() {
           <tr>
             <td>A1</td>
             <td>P1</td>
-            <td>GP_A</td>
+            <td>PROV_A</td>
             <td>2026-03-03</td>
             <td>attended</td>
           </tr>
           <tr>
             <td>A2</td>
             <td>P1</td>
-            <td>GP_A</td>
+            <td>PROV_A</td>
             <td>2026-03-17</td>
             <td>attended</td>
           </tr>
           <tr>
             <td>A3</td>
             <td>P2</td>
-            <td>GP_A</td>
+            <td>PROV_A</td>
             <td>2026-03-18</td>
             <td>cancelled</td>
           </tr>
           <tr>
             <td>A4</td>
             <td>P3</td>
-            <td>GP_B</td>
+            <td>PROV_B</td>
             <td>2026-03-20</td>
             <td>attended</td>
           </tr>
@@ -111,53 +115,53 @@ export default function Page() {
         lang="sql"
         title="Illustrative SQL against the appointments above"
         code={`select
-    practice_code,
+    provider_code,
     count(*) as attended_appointments,
     count(distinct person_id) as people_who_attended
 from example_appointments
 where status = 'attended'
     and appointment_date >= '2026-03-01'
     and appointment_date < '2026-04-01'
-group by practice_code`}
+group by provider_code`}
       />
       <p>
         The <code>where</code> clause picks the qualifying rows.{" "}
-        <code>group by</code> collects them by practice and returns one row for
-        each practice with at least one qualifying appointment. Inside each
+        <code>group by</code> collects them by provider and returns one row for
+        each provider with at least one qualifying appointment. Inside each
         group, <code>count(*)</code> counts rows and{" "}
         <code>count(distinct person_id)</code> counts different people.
       </p>
       <table>
         <thead>
           <tr>
-            <th>practice_code</th>
+            <th>provider_code</th>
             <th>attended_appointments</th>
             <th>people_who_attended</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>GP_A</td>
+            <td>PROV_A</td>
             <td>2</td>
             <td>1</td>
           </tr>
           <tr>
-            <td>GP_B</td>
+            <td>PROV_B</td>
             <td>1</td>
             <td>1</td>
           </tr>
         </tbody>
       </table>
       <p>
-        The output is now at practice grain. The individual appointments are
+        The output is now at provider grain. The individual appointments are
         gone, so it can&apos;t tell you which dates P1 attended. Aggregating is
         a useful way to change grain, but it throws detail away. Keep the
         appointment model around for the questions that need it.
       </p>
       <p>
-        A practice with no qualifying appointments gets no row at all. If you
-        want every practice, zeros included, you need a starting list of
-        practices joined to the counts. That&apos;s a decision about
+        A provider with no qualifying appointments gets no row at all. If you
+        want every provider, zeros included, you need a starting list of
+        providers joined to the counts. That&apos;s a decision about
         population. Don&apos;t leave it as a formatting fix for the dashboard.
       </p>
 
@@ -232,10 +236,11 @@ group by practice_code`}
       <h2>Facts record the subject; dimensions provide context</h2>
       <p>
         Dimensional modelling organises data around what an analysis measures
-        and the context used to describe it. An appointment{" "}
-        <strong>fact</strong> records appointments, perhaps with duration or
-        waiting time. Person, practice and date <strong>dimensions</strong>{" "}
-        supply attributes like ethnicity, practice name and financial year.
+        and the context used to describe it. An outpatient
+        appointment <strong>fact</strong> records appointments, perhaps with
+        waiting time or attendance status. Person, provider and date{" "}
+        <strong>dimensions</strong> supply attributes like ethnicity, provider
+        name and financial year.
       </p>
       <FactDimensionDiagram variant="traditional" />
       <p>
@@ -270,9 +275,9 @@ group by practice_code`}
       <h2>Choose current or historical context for a join</h2>
       <p>
         Details such as a person&apos;s registered practice change over time,
-        so a join has to pick which version to use. P1 might attend at GP_A in March and register with GP_B in April. Join
-        March&apos;s activity to today&apos;s registration and that activity
-        lands under GP_B. That&apos;s useful if you&apos;re reviewing the
+        so a join has to pick which version to use. P1 might be registered with practice GP_A when they attend outpatients
+        in March, then move to GP_B in April. Report March&apos;s appointments
+        by today&apos;s registered practice and they land under GP_B. That&apos;s useful if you&apos;re reviewing the
         current population&apos;s past service use. It doesn&apos;t tell you
         which practice was responsible in March.
       </p>
@@ -295,7 +300,7 @@ group by practice_code`}
       <p>
         Before you write the SQL, describe what one row represents, which
         records qualify and what period the result covers. For our summary
-        that&apos;s &quot;one row per practice with an attended appointment in
+        that&apos;s &quot;one row per provider with an attended appointment in
         March 2026, with appointment and distinct-person counts for that
         month&quot;. Now someone can challenge the population or the time
         window before anyone reads the query.
@@ -320,11 +325,11 @@ group by practice_code`}
         questions={[
           {
             prompt:
-              "P1 has two attended appointments at GP_A. What does counting the appointment rows measure?",
+              "P1 has two attended appointments at PROV_A. What does counting the appointment rows measure?",
             options: [
               "Two appointments",
               "Two different people",
-              "Two practices",
+              "Two providers",
               "A duplicate that must be removed",
             ],
             answer: 0,
@@ -351,7 +356,7 @@ group by practice_code`}
               "Person alone",
               "Month alone",
               "Person and month",
-              "Practice and age",
+              "Provider and age",
             ],
             answer: 2,
             explain:

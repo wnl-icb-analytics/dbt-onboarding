@@ -104,9 +104,9 @@ function TraditionalDiagram() {
         <DimensionCard name="dim_person" description="Who attended" details="age · ethnicity" />
         <DimensionCard name="dim_date" description="When it happened" details="month · weekday" />
         <DimensionCard
-          name="dim_practice"
+          name="dim_provider"
           description="Where it happened"
-          details="name · neighbourhood"
+          details="name · trust"
         />
       </div>
 
@@ -114,9 +114,9 @@ function TraditionalDiagram() {
 
       <div className="mx-auto max-w-md">
         <FactCard
-          name="fct_appointment"
-          grain="One row per appointment"
-          details={["wait time", "duration", "attendance status"]}
+          name="fct_outpatient_appointment"
+          grain="One row per outpatient appointment"
+          details={["wait time", "specialty", "attendance status"]}
         />
       </div>
     </div>
@@ -173,7 +173,7 @@ export function FactDimensionDiagram({ variant }: { variant: Variant }) {
       className="my-7 max-w-[72ch] overflow-hidden rounded-2xl border-2 border-ink bg-paper shadow-[5px_5px_0_0_var(--color-layer-modelling)]"
       aria-label={
         traditional
-          ? "Person, date and practice dimensions providing context for an appointment fact"
+          ? "Person, date and provider dimensions providing context for an outpatient appointment fact"
           : "Diagnosis and resolution evidence plus age defining a diabetes register fact, with ethnicity and practice dimensions adding context"
       }
     >
