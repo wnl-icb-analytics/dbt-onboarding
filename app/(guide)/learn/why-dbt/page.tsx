@@ -50,6 +50,14 @@ export default function Page() {
           in, and the first you hear of it is a dashboard that looks wrong.
         </li>
         <li>
+          <strong>Logic is locked inside long stored procedures.</strong> One
+          procedure runs dozens of steps, each writing to a temporary table.
+          The useful middle steps, such as the cleaned spells or the matched
+          patients, vanish when it finishes, so nobody else can use them and
+          nobody can test them on their own. To reuse one step, you copy the
+          whole procedure.
+        </li>
+        <li>
           <strong>Every analysis starts from the raw data.</strong> Each
           analyst queries <code>DATA_LAKE</code> directly and writes their own
           transformations. That means making every decision again, every time.
@@ -199,6 +207,17 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         their dependencies first. Referencing a parent doesn&apos;t select it
         for rebuilding. If you select only <code>stg_csds_bridging</code>, dbt
         expects <code>raw_csds_bridging</code> to exist already.
+      </p>
+      <p>
+        This is what replaces the stored procedure and its temporary tables.
+        Each step becomes a model of its own, with a name, a description and
+        tests, and any later model can <code>ref()</code> it. dbt Labs calls
+        this{" "}
+        <a href="https://www.getdbt.com/blog/modular-data-modeling-techniques">
+          modular data modelling
+        </a>
+        : build the shared steps once, then build on them, instead of every
+        output carrying its own copy of the whole pipeline.
       </p>
       <p>
         That&apos;s what dbt does with a single model. The next question is
