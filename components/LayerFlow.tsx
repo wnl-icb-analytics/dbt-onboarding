@@ -12,7 +12,7 @@ type Node = {
   illustrative?: boolean;
   /** a source table outside dbt */
   source?: boolean;
-  /** the model a command selects; drawn thicker with a label */
+  /** the model a command selects; drawn thicker, with the command below it */
   selected?: string;
 };
 
@@ -139,7 +139,7 @@ function LayerFlow({
                 strokeDasharray={n.illustrative ? "5 3" : undefined}
               />
               {n.selected && (
-                <text x={colX(n.col) + W} y={n.y - 6} textAnchor="end" fontSize="10.5" fontWeight="700" fill="var(--flame-deep)" fontFamily="var(--font-mono-jb), monospace">
+                <text x={colX(n.col)} y={n.y + H + 16} fontSize="10.5" fontWeight="700" fill="var(--flame-deep)" fontFamily="var(--font-mono-jb), monospace">
                   {n.selected}
                 </text>
               )}
