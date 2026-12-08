@@ -55,16 +55,26 @@ export default function Page() {
           same column ends up cleaned three different ways in three outputs.
         </li>
         <li>
-          <strong>Everyone works alone.</strong>{" "}
-          Logic lives in personal
-          worksheets and scripts. Five people hold five slightly different
-          definitions of &quot;current registration&quot;. There&apos;s no
-          record of who changed what, and the work leaves when its author does.
+          <strong>Scripts travel as copies.</strong> A colleague sends their
+          script as an email attachment or pastes it into Teams. You make your
+          own edits and pass it on. Soon five people hold five slightly
+          different definitions of &quot;current registration&quot;, a fix in
+          one copy never reaches the others, and nobody can say which version
+          produced last month&apos;s figures.
         </li>
       </ul>
       <p>
-        Each script was probably a reasonable answer to a real request. None
-        of these is really a SQL problem. They&apos;re problems of many people
+        Each script was probably a reasonable answer to a real request. The
+        cost builds up across them. The same cleaning, lookups and hard-won
+        fixes get worked out again for every new request. When an analyst
+        finally discovers why a figure looked wrong, that insight stays in
+        their copy, and the next person works it out again from scratch. Two
+        reports that should agree give different numbers, and someone spends
+        days reconciling them before anyone trusts either. When an analyst
+        leaves, what they learned about the data leaves with them.
+      </p>
+      <p>
+        None of these is really a SQL problem. They&apos;re problems of many people
         working on the same code, and software teams worked out how to handle
         them long ago.
       </p>
