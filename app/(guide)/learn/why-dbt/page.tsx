@@ -53,10 +53,12 @@ export default function Page() {
           <strong>Every analysis starts from the raw data.</strong> Each
           analyst queries <code>DATA_LAKE</code> directly and writes their own
           transformations. That means making every decision again, every time.
-          Which resubmission of a record is the latest? Which codes define the
-          condition? How do you match records to a person, and what do you do
-          with a blank or placeholder NHS number? Which practice counts as
-          current? There are dozens of these in a single analysis. Each is a
+          Which resubmission of a SUS record is the latest? Which POD group
+          does each spell belong to, and which commissioner is responsible
+          for it? Which cost lookup applies, and has the cost already been
+          multiplied by the market forces factor, or do you need to do it?
+          What do you do with a blank or placeholder NHS number? There are
+          dozens of these in a single analysis. Each is a
           chance to get it wrong, or just to choose differently from the
           colleague who answered the same question last month.
         </li>
@@ -64,7 +66,7 @@ export default function Page() {
           <strong>Scripts travel as copies.</strong> A colleague sends their
           script as an email attachment or pastes it into Teams. You make your
           own edits and pass it on. Soon five people hold five slightly
-          different definitions of &quot;current registration&quot;, a fix in
+          different POD groupings, a fix in
           one copy never reaches the others, and nobody can say which version
           produced last month&apos;s figures.
         </li>
