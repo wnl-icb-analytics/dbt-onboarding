@@ -50,34 +50,24 @@ export default function Page() {
           in, and the first you hear of it is a dashboard that looks wrong.
         </li>
         <li>
-          <strong>Logic is locked inside stored procedures.</strong> Each
-          procedure runs dozens of steps, each writing to a temporary table,
-          and the useful middle steps, such as the cleaned spells or the
-          matched patients, vanish when it finishes. One procedure is
-          manageable. The problem is the fifty of them, each rebuilding its own
-          cleaned spells and matched patients, none able to use another&apos;s,
-          and none testable a step at a time. Fix a mistake in one and the
-          other forty-nine still have it.
+          <strong>Logic is locked inside stored procedures.</strong> Fifty
+          procedures each rebuild their own cleaned spells in temporary
+          tables, which vanish when they finish. Nobody can reuse or test a
+          step on its own, so a mistake fixed in one lives on in the other
+          forty-nine.
         </li>
         <li>
           <strong>Every analysis starts from the raw data.</strong> Each
-          analyst queries <code>DATA_LAKE</code> directly and writes their own
-          transformations. That means making every decision again, every time.
-          Which resubmission of a SUS record is the latest? Which POD group
-          does each spell belong to, and which commissioner is responsible
-          for it? Which cost lookup applies, and has the cost already been
-          multiplied by the market forces factor, or do you need to do it?
-          What do you do with a blank or placeholder NHS number? There are
-          dozens of these in a single analysis. Each is a
-          chance to get it wrong, or just to choose differently from the
-          colleague who answered the same question last month.
+          analyst queries <code>DATA_LAKE</code> and makes every decision
+          again. Which resubmission is the latest? Which POD group and
+          commissioner? Has the market forces factor already been applied to
+          the cost? Each of these is a chance to choose differently from last
+          month.
         </li>
         <li>
-          <strong>Scripts travel as copies.</strong> A colleague sends their
-          script as an email attachment or pastes it into Teams. You make your
-          own edits and pass it on. Soon five people hold five slightly
-          different POD groupings, a fix in
-          one copy never reaches the others, and nobody can say which version
+          <strong>Scripts travel as copies.</strong> They go round as email
+          attachments and Teams messages, and everyone adds their own edits.
+          Soon there are five POD groupings, and nobody knows which one
           produced last month&apos;s figures.
         </li>
       </ul>
