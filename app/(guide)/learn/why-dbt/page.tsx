@@ -15,10 +15,10 @@ export default function Page() {
       slug="why-dbt"
       kicker="Learn 01"
       title="Why dbt?"
-      lede="We use dbt to build a shared layer of Snowflake tables and views for population health, strategic commissioning and service activity. This chapter covers the problem dbt solves, what a dbt model looks like, and why the team works this way."
+      lede="Without a shared project, every analyst rebuilds the same answers from raw data, in their own copy of the SQL. dbt gives the team one place to define each answer once, test it and build on it. This chapter covers the problem it solves, what a dbt model looks like, and how the team works with it."
       minutes={8}
     >
-      <h2>Shared SQL gets harder to look after as it grows</h2>
+      <h2>SQL gets harder to look after as more people rely on it</h2>
       <p>
         Every analytics team builds up SQL over time. There&apos;s the view
         someone made a year ago, the script that has to run before another
