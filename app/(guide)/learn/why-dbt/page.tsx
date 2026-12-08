@@ -84,8 +84,7 @@ export default function Page() {
       </p>
       <p>
         None of these is really a SQL problem. They&apos;re problems of many people
-        working on the same code, and software teams worked out how to handle
-        them long ago.
+        working on the same code.
       </p>
       <LessonQuote
         attribution="Tristan Handy, co-creator of dbt and founder of dbt Labs"
