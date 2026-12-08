@@ -15,22 +15,21 @@ export default function Page() {
       slug="why-dbt"
       kicker="Learn 01"
       title="Why dbt?"
-      lede="We use dbt to build a shared layer of Snowflake tables and views for population health, strategic commissioning and service activity. We agree what the models mean, document their definitions and test their outputs so analysts can combine them to answer new questions. This chapter follows one SQL query into that shared layer."
+      lede="We use dbt to build a shared layer of Snowflake tables and views for population health, strategic commissioning and service activity. This chapter covers the problem dbt solves, what a dbt model looks like, and why the team works this way."
       minutes={8}
     >
       <h2>Shared SQL gets harder to look after as it grows</h2>
       <p>
-        A collection of shared SQL gets harder to keep working as more people
-        rely on it. Each query might be correct on its own. The trouble sits
-        in the links between them, such as which script has to run first and
-        which tables read which, and those links usually live in
-        someone&apos;s head.
-      </p>
-      <p>
-        Every analytics team builds up SQL like this. There&apos;s the view
+        Every analytics team builds up SQL over time. There&apos;s the view
         someone made a year ago, the script that has to run before another
         script, and the &quot;FINAL_v3&quot; table nobody is sure they can
-        drop. These are the problems that come up.
+        drop. Each query might be correct on its own. The trouble sits in the
+        links between them, such as which script runs first and which tables
+        read which, and those links usually live in someone&apos;s head.
+      </p>
+      <p>
+        As more people rely on the collection, the same problems keep coming
+        up.
       </p>
       <ul>
         <li>
@@ -64,10 +63,10 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        Each script was probably a reasonable answer to a real request. The
-        trouble grows with the number of people who depend on the collection,
-        and the team needs one shared way to handle dependencies, tests and
-        review.
+        Each script was probably a reasonable answer to a real request. None
+        of these is really a SQL problem. They&apos;re problems of many people
+        working on the same code, and software teams worked out how to handle
+        them long ago.
       </p>
       <LessonQuote
         attribution="Tristan Handy, co-creator of dbt and founder of dbt Labs"
@@ -88,12 +87,17 @@ export default function Page() {
         to work out the build order and show which outputs depend on each
         model.
       </p>
+      <p>
+        The second idea is the one you&apos;ll use every day, so it&apos;s
+        worth seeing first.
+      </p>
 
       <h2>A SQL model is one SELECT statement in a file</h2>
       <p>
-        A SQL model is a <code>.sql</code> file holding one SELECT statement.
-        The SELECT describes the rows and columns you want, and dbt builds the
-        table or view that holds them. dbt also supports{" "}
+        In dbt, each piece of logic is a model. A SQL model is a{" "}
+        <code>.sql</code> file holding one SELECT statement. The SELECT
+        describes the rows and columns you want, and dbt builds the table or
+        view that holds them. dbt also supports{" "}
         <Link href="/advanced/python-models">Python models</Link>, which have
         their own page. Here&apos;s a small model from our project:
       </p>
@@ -108,8 +112,8 @@ from {{ ref('raw_csds_bridging') }}
 `}
       />
       <p>
-        Look at what&apos;s missing. There&apos;s no CREATE TABLE, no DROP and
-        no database or schema name. <strong>You describe the result, and dbt
+        Notice what the file leaves out. There&apos;s no CREATE TABLE, no DROP
+        and no database or schema name. <strong>You describe the result, and dbt
         produces the object.</strong>
       </p>
       <p>
@@ -124,8 +128,8 @@ from {{ ref('raw_csds_bridging') }}
         placeholder value 1 into nulls.
       </p>
       <p>
-        When you run <code>dbt run -s stg_csds_bridging</code>, two things
-        happen:
+        So how does that SELECT become a view in Snowflake? When you run{" "}
+        <code>dbt run -s stg_csds_bridging</code>, dbt works in two steps:
       </p>
       <ol>
         <li>
@@ -166,8 +170,9 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         for a model without building anything, run <code>dbt compile</code>.
       </p>
       <p>
-        Every <code>{"{{ ref('…') }}"}</code> names another model in the
-        project, and that model has its own <code>.sql</code> file. You point
+        The <code>ref()</code> call does more than fill in a table name. Every{" "}
+        <code>{"{{ ref('…') }}"}</code> names another model in the project,
+        and that model has its own <code>.sql</code> file. You point
         at a file, not a hardcoded table name.{" "}
         <code>ref(&apos;raw_csds_bridging&apos;)</code> means &quot;whatever{" "}
         <code>raw_csds_bridging.sql</code>{" "}builds, wherever that is&quot;. From
@@ -177,12 +182,17 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         for rebuilding. If you select only <code>stg_csds_bridging</code>, dbt
         expects <code>raw_csds_bridging</code> to exist already.
       </p>
+      <p>
+        That&apos;s what dbt does with a single model. The next question is
+        where it sits in the wider platform.
+      </p>
 
       <h2>dbt transforms data that&apos;s already in Snowflake</h2>
       <p>
-        Our feeds land in Snowflake before dbt touches them. dbt then builds
-        models from that data for analysis and reporting. The team&apos;s
-        pipeline has three stages, and dbt is the middle one.
+        dbt doesn&apos;t move data into Snowflake. By the time a model runs,
+        the feeds are already there, and dbt turns them into models for
+        analysis and reporting. The team&apos;s pipeline has three stages, and
+        dbt is the middle one.
       </p>
       <ol>
         <li>
@@ -206,12 +216,20 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         The <Link href="/learn/merge-to-production">production chapter</Link>{" "}
         follows a change through that process.
       </p>
+      <p>
+        The middle stage is the part the team writes, reviews and tests
+        together. How that work goes round, from a question to a tested model
+        and back to new questions, has a name.
+      </p>
 
       <h2>The analytics development lifecycle</h2>
       <p>
-        The <strong>analytics development lifecycle (ADLC)</strong>{" "}applies
-        ideas from software engineering to the way a team builds, maintains
-        and uses data. The aim is to answer questions quickly, even as more
+        Analytics work rarely ends with one answer. A figure raises a new
+        question, a stakeholder wants it every month, or another team wants
+        the same measure. dbt Labs calls the cycle that follows the{" "}
+        <strong>analytics development lifecycle (ADLC)</strong>: software
+        engineering&apos;s way of building, testing and releasing code,
+        applied to data. The aim is to answer questions quickly, even as more
         people rely on the results. An analyst should be able to find
         another team&apos;s work, understand how it produced a figure and
         judge whether the same definition fits a new question.
@@ -264,21 +282,21 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         when they refresh.
       </p>
 
-      <h2>Model the concept behind the request</h2>
+      <h2>Each shared model makes the next question quicker</h2>
       <p>
-        Does all this sound like overhead? A worksheet can be the quickest
-        way to answer a request once. But stakeholders often come back for updated
+        Does all this sound like overhead? It can be, the first time. A
+        worksheet is often the quickest way to answer a request once. But stakeholders often come back for updated
         figures, other teams ask similar questions and colleagues want to
         build on earlier work. If the SQL lives in someone&apos;s worksheet,
         you can spend more time finding the right script than answering the
         question. You might never know someone has already done the work.
       </p>
       <p>
-        In our dbt project, you can search the catalogue for what already
-        exists. Read the current model&apos;s SQL, documentation and tests
-        to decide whether its definition fits your question. Git shows who
-        wrote it and how it&apos;s changed over time. You can get started without waiting
-        for someone to send you their latest copy.
+        In the dbt project, you start by searching the catalogue for what
+        already exists. The model&apos;s SQL, documentation and tests tell you
+        whether its definition fits your question, and Git shows who wrote it
+        and how it&apos;s changed. You don&apos;t have to wait for someone to
+        send you their latest copy.
       </p>
       <p>
         As more people contribute models, the shared layer covers more of
@@ -288,9 +306,10 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         another analyst uses them to answer a new question.
       </p>
       <p>
-        <Link href="/learn/analysts-and-dbt">Analysts and dbt</Link>
-        {" · "}
-        <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>
+        The next chapter, <Link href="/learn/analysts-and-dbt">Analysts and
+        dbt</Link>, covers where analysts fit in that shared project. After
+        that, <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>{" "}
+        shows how a change goes in.
       </p>
 
       <Quiz
