@@ -50,12 +50,14 @@ export default function Page() {
           in, and the first you hear of it is a dashboard that looks wrong.
         </li>
         <li>
-          <strong>Logic is locked inside long stored procedures.</strong> One
-          procedure runs dozens of steps, each writing to a temporary table.
-          The useful middle steps, such as the cleaned spells or the matched
-          patients, vanish when it finishes, so nobody else can use them and
-          nobody can test them on their own. To reuse one step, you copy the
-          whole procedure.
+          <strong>Logic is locked inside stored procedures.</strong> Each
+          procedure runs dozens of steps, each writing to a temporary table,
+          and the useful middle steps, such as the cleaned spells or the
+          matched patients, vanish when it finishes. One procedure is
+          manageable. The problem is the fifty of them, each rebuilding its own
+          cleaned spells and matched patients, none able to use another&apos;s,
+          and none testable a step at a time. Fix a mistake in one and the
+          other forty-nine still have it.
         </li>
         <li>
           <strong>Every analysis starts from the raw data.</strong> Each
