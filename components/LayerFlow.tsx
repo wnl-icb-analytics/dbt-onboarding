@@ -176,8 +176,13 @@ function LayerFlow({
   );
 }
 
+// one heading per layer job, shared by every layer diagram
+const SOURCE_COL: Column = { title: "Source data", db: "DATA_LAKE", sub: "as delivered · outside dbt", color: "var(--layer-raw)" };
 const STAGE_COL: Column = { title: "Clean the source", db: "STAGING", sub: "stg_ · same for every use", color: STAGING };
-const MODEL_COL: Column = { title: "Prepare evidence", db: "MODELLING", sub: "int_ · feeds other models", color: MODELLING };
+const RAW_STAGE_COL: Column = { ...STAGE_COL, sub: "raw_ → stg_ · same for every use" };
+const MODEL_COL: Column = { title: "Prepare and reuse", db: "MODELLING", sub: "int_ · built for other models", color: MODELLING };
+const MART_COL: Column = { title: "Present for analysts", db: "REPORTING", sub: "fct_ / dim_ · marts", color: REPORTING };
+const product = (db: string): Column => ({ title: "Serve one product", db, sub: "a named report or dashboard", color: PUBLISHED });
 
 /** simplified slice of dbt-analytics; asthma_dashboard_base is illustrative */
 export function AsthmaLayers() {
@@ -188,8 +193,8 @@ export function AsthmaLayers() {
       columns={[
         STAGE_COL,
         MODEL_COL,
-        { title: "Define the concept", db: "REPORTING", sub: "fct_ / dim_ · analysts query these", color: REPORTING },
-        { title: "Assemble a product", db: "PUBLISHED_REPORTING__DIRECT_CARE", sub: "one audience", color: PUBLISHED },
+        MART_COL,
+        product("PUBLISHED_REPORTING__DIRECT_CARE"),
       ]}
       nodes={[
         { id: "obs", label: "stg_olids_observation", grain: "one row per observation", col: 0, y: 70, color: STAGING },
@@ -226,8 +231,8 @@ export function SusLayers() {
       columns={[
         STAGE_COL,
         MODEL_COL,
-        { title: "Define the concept", db: "REPORTING", sub: "obt_ / fct_ · analysts query these", color: REPORTING },
-        { title: "Assemble a product", db: "PUBLISHED_REPORTING__*", sub: "one audience", color: PUBLISHED },
+        { ...MART_COL, sub: "obt_ / fct_ · marts" },
+        product("PUBLISHED_REPORTING__*"),
       ]}
       nodes={[
         { id: "spell", label: "stg_sus_apc_spell", grain: "one row per spell, latest version", col: 0, y: 70, color: STAGING },
@@ -265,11 +270,11 @@ export function WaitingListLayers() {
       label="The waiting-list feed across five Snowflake databases: the source table in the data lake, raw and staging models in STAGING, the current-snapshot model in MODELLING, person and provider counts in REPORTING, and a dashboard model in published"
       caption="simplified · dashed = illustrative, not yet built"
       columns={[
-        { title: "Source", db: "DATA_LAKE", sub: "as delivered · outside dbt", color: "var(--layer-raw)" },
-        { title: "Raw, then staging", db: "STAGING", sub: "raw_ in DBT_RAW · stg_ per source", color: STAGING },
-        { title: "Modelling", db: "MODELLING", sub: "int_ · shared domain meaning", color: MODELLING },
-        { title: "Reporting", db: "REPORTING", sub: "fct_ · analysts query these", color: REPORTING },
-        { title: "Published", db: "PUBLISHED_REPORTING__*", sub: "one named product", color: PUBLISHED },
+        SOURCE_COL,
+        RAW_STAGE_COL,
+        MODEL_COL,
+        { ...MART_COL, sub: "fct_ · marts" },
+        product("PUBLISHED_REPORTING__*"),
       ]}
       nodes={[
         { id: "src", label: "WL_OpenPathways_Data", grain: "the feed, as submitted", col: 0, y: 70, color: "var(--layer-raw)", source: true },
@@ -299,10 +304,10 @@ export function CsdsBridgingDag() {
       label="Lineage of stg_csds_bridging: it reads raw_csds_bridging, which reads the CSDS Bridging source table, and four models read it, one in modelling and three in reporting"
       caption="simplified · four of the models that ref() stg_csds_bridging"
       columns={[
-        { title: "Source", db: "DATA_LAKE", sub: "outside dbt", color: "var(--layer-raw)" },
-        { title: "Raw, then staging", db: "STAGING", sub: "raw_ → stg_", color: STAGING },
-        { title: "Modelling", db: "MODELLING", sub: "int_", color: MODELLING },
-        { title: "Reporting", db: "REPORTING", sub: "fct_ / dim_", color: REPORTING },
+        SOURCE_COL,
+        RAW_STAGE_COL,
+        MODEL_COL,
+        MART_COL,
       ]}
       nodes={[
         { id: "src", label: "CSDS.Bridging", grain: "as delivered", col: 0, y: 70, color: "var(--layer-raw)", source: true },
