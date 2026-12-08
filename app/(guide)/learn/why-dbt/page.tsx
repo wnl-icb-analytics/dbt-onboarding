@@ -68,8 +68,8 @@ export default function Page() {
         <li>
           <strong>Scripts travel as copies.</strong> They go round as email
           attachments and Teams messages, and everyone adds their own edits.
-          Soon there are five POD groupings, and nobody knows which one
-          produced last month&apos;s figures.
+          Soon there are five versions of the same query, and nobody knows
+          which one produced last month&apos;s figures.
         </li>
       </ul>
       <p>
