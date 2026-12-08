@@ -199,19 +199,34 @@ create or replace view DEV__STAGING.CSDS.STG_CSDS_BRIDGING as (
         <code>ref(&apos;raw_csds_bridging&apos;)</code> means &quot;whatever{" "}
         <code>raw_csds_bridging.sql</code>{" "}builds, wherever that is&quot;. From
         all those references dbt assembles the project&apos;s dependency graph,
-        called the <strong>DAG</strong>, and runs the models you select with
-        their dependencies first. Referencing a parent doesn&apos;t select it
-        for rebuilding. If you select only <code>stg_csds_bridging</code>, dbt
-        expects <code>raw_csds_bridging</code> to exist already.
+        called the <strong>DAG</strong>, and builds whatever you select in
+        dependency order.
       </p>
       <CsdsBridgingDag />
       <p>
-        The graph runs both ways. Reading left, you can see what a model
-        depends on. Reading right, you can see everything that would be
-        affected if you changed it. <code>stg_csds_bridging</code> is small,
-        but several community models read it, so a change to it reaches all of
-        them.
+        The graph runs both ways. Reading left shows what a model depends on.
+        Reading right shows everything a change to it would affect.{" "}
+        <code>stg_csds_bridging</code> is small, but several community models
+        read it, so a change to it reaches all of them.
       </p>
+      <p>
+        Selecting a model builds only that model. <code>dbt run -s
+        stg_csds_bridging</code> doesn&apos;t rebuild{" "}
+        <code>raw_csds_bridging</code>; it expects it to exist already. A{" "}
+        <code>+</code> widens the selection along the graph, on the side you
+        put it:
+      </p>
+      <ul>
+        <li>
+          <code>+stg_csds_bridging</code> adds everything upstream, the models
+          it depends on.
+        </li>
+        <li>
+          <code>stg_csds_bridging+</code> adds everything downstream, the
+          models it would affect. After changing a model, this is how you check
+          that nothing built on it breaks.
+        </li>
+      </ul>
       <p>
         This is what replaces the stored procedure and its temporary tables.
         Each step becomes a model of its own, with a name, a description and
