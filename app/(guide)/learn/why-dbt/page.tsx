@@ -435,9 +435,11 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         a model, tested and released for others to find.
       </p>
       <p>
-        When feedback from the 8,000-plus data tests or from users leads to a
-        change, the team updates the shared model, and every analysis that
-        uses it picks up the revised definition when it refreshes.
+        When feedback from users leads to a change, the team updates the
+        shared model, and every analysis that uses it picks up the revised
+        definition when it refreshes. The project&apos;s 8,000-plus data tests
+        make that safe: they check that the change hasn&apos;t broken anything
+        else that depends on the model.
       </p>
       <p>
         The paper also names three roles in the loop: engineers, who build
