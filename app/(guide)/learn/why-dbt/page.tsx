@@ -76,13 +76,13 @@ export default function Page() {
       </ul>
       <p>
         Each script was probably a reasonable answer to a real request. The
-        cost builds up across them. The same cleaning, lookups and hard-won
-        fixes get worked out again for every new request. When an analyst
-        finally discovers why a figure looked wrong, that insight stays in
-        their copy, and the next person works it out again from scratch. Two
-        reports that should agree give different numbers, and someone spends
-        days reconciling them before anyone trusts either. When an analyst
-        leaves, what they learned about the data leaves with them.
+        cost is in the effort they repeat. Across the team, a lot of energy
+        goes into applying the same tweaks and transformations to the same
+        datasets: picking the latest SUS records, mapping the same POD groups,
+        working round the same quirks. When an analyst works out why a figure
+        looked wrong, that fix stays in their copy, and the next person works
+        it out again. Nobody can build on what a colleague has already done,
+        so every new question starts from the beginning.
       </p>
       <p>
         None of these is really a SQL problem. They&apos;re problems of many people
