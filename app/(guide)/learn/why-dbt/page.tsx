@@ -306,10 +306,9 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         <a href="https://www.getdbt.com/resources/the-analytics-development-lifecycle">
           The Analytics Development Lifecycle
         </a>
-        . Its premise is that analytical systems are software systems,
-        so they need the same discipline. It takes the software development
-        lifecycle (SDLC), the process software teams use to plan, build, test
-        and release code, and adapts it for analytics as the{" "}
+        . It takes the software development lifecycle (SDLC), the process
+        software teams use to plan, build, test and release code, and adapts
+        it for analytics as the{" "}
         <strong>analytics development lifecycle (ADLC)</strong>.
       </p>
       <LessonQuote
@@ -317,11 +316,13 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         work="The Analytics Development Lifecycle"
         href="https://www.getdbt.com/resources/the-analytics-development-lifecycle"
       >
-        Analytics is the practice of analyzing data to make truth claims.
+        The ADLC is heavily informed by a single guiding principle: analytical
+        systems are software systems.
       </LessonQuote>
       <p>
-        In our work, those claims shape services and spending, so people need
-        to be able to check them. The ADLC covers the whole system, not just
+        Like software, our models are built from code that depends on other
+        code, and people rely on what they produce: here, decisions about
+        services and spending. So they need the same discipline. The ADLC covers the whole system, not just
         the SQL: the data coming in, the models, and the dashboards and
         analyses built on them. It also rejects the usual trade-off between
         moving fast and staying governed. Ad hoc spreadsheets are fast but
@@ -367,77 +368,46 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         it&apos;s run and used. Each has a home in this project, and most have
         a chapter of this guide:
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Stage</th>
-            <th>What it means</th>
-            <th>Where it happens here</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Plan</td>
-            <td>Agree the question, the definition and who owns it before building</td>
-            <td>
-              <Link href="/learn/model-design">Designing models</Link>
-            </td>
-          </tr>
-          <tr>
-            <td>Develop</td>
-            <td>Write the change as code, following shared conventions</td>
-            <td>
-              A branch and a pull request:{" "}
-              <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>
-            </td>
-          </tr>
-          <tr>
-            <td>Test</td>
-            <td>Check the change before it reaches anyone who relies on it</td>
-            <td>
-              Data tests and automated checks:{" "}
-              <Link href="/learn/tests-and-docs">Tests &amp; documentation</Link>
-            </td>
-          </tr>
-          <tr>
-            <td>Deploy</td>
-            <td>Release the change automatically once it&apos;s reviewed</td>
-            <td>
-              Merging to <code>main</code>:{" "}
-              <Link href="/learn/merge-to-production">From merge to production</Link>
-            </td>
-          </tr>
-          <tr>
-            <td>Operate</td>
-            <td>Keep the system running, and recover when something fails</td>
-            <td>Scheduled builds in GitHub Actions</td>
-          </tr>
-          <tr>
-            <td>Observe</td>
-            <td>Watch production and catch errors before users do</td>
-            <td>
-              Run history and test results:{" "}
-              <Link href="/learn/observing-production">Observing production</Link>
-            </td>
-          </tr>
-          <tr>
-            <td>Discover</td>
-            <td>Find what already exists, without asking a gatekeeper</td>
-            <td>
-              The <Link href="/models">model docs</Link>:{" "}
-              <Link href="/learn/finding-models">Finding and reusing models</Link>
-            </td>
-          </tr>
-          <tr>
-            <td>Analyse</td>
-            <td>Use the data to answer questions</td>
-            <td>
-              Querying marts:{" "}
-              <Link href="/learn/analytical-tables">Understanding analytical tables</Link>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <ul>
+        <li>
+          <strong>Plan.</strong> Agree the question, the definition and who
+          owns it before building. See{" "}
+          <Link href="/learn/model-design">Designing models</Link>.
+        </li>
+        <li>
+          <strong>Develop.</strong> Write the change as code on a branch,
+          following shared conventions, and open a pull request. See{" "}
+          <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>.
+        </li>
+        <li>
+          <strong>Test.</strong> Data tests and automated checks catch problems
+          before the change reaches anyone who relies on it. See{" "}
+          <Link href="/learn/tests-and-docs">Tests &amp; documentation</Link>.
+        </li>
+        <li>
+          <strong>Deploy.</strong> Merging to <code>main</code> releases the
+          reviewed change automatically. See{" "}
+          <Link href="/learn/merge-to-production">From merge to production</Link>.
+        </li>
+        <li>
+          <strong>Operate.</strong> Scheduled builds in GitHub Actions keep the
+          models up to date, and the team recovers when one fails.
+        </li>
+        <li>
+          <strong>Observe.</strong> Run history and test results catch errors
+          before users do. See{" "}
+          <Link href="/learn/observing-production">Observing production</Link>.
+        </li>
+        <li>
+          <strong>Discover.</strong> The <Link href="/models">model docs</Link>{" "}
+          let anyone find what already exists, without asking a gatekeeper. See{" "}
+          <Link href="/learn/finding-models">Finding and reusing models</Link>.
+        </li>
+        <li>
+          <strong>Analyse.</strong> Query the marts to answer questions. See{" "}
+          <Link href="/learn/analytical-tables">Understanding analytical tables</Link>.
+        </li>
+      </ul>
       <p>
         Each stage is a chance to catch a mistake before it reaches someone who
         relies on the figures. Skip planning and you build the wrong
