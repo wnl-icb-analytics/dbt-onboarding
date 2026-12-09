@@ -409,8 +409,8 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         </li>
         <li>
           <strong>Discover.</strong> Model names follow one grammar, so a
-          name tells you a model&apos;s layer, subject and grain before you
-          open it. The project is open source, so anyone, or an AI tool, can
+          name tells you its job, what it&apos;s about and often which rows it
+          keeps, before you open it. The project is open source, so anyone, or an AI tool, can
           search the whole thing to find what already exists. See{" "}
           <Link href="/learn/model-naming">Reading model names</Link> and{" "}
           <Link href="/learn/finding-models">Finding and reusing models</Link>.
