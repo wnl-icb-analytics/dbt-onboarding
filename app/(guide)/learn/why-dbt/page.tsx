@@ -301,14 +301,32 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
       <h2>The analytics development lifecycle</h2>
       <p>
         dbt was built to solve the problems at the top of this page by
-        applying software engineering practices to analytics. dbt Labs has
-        since set out a whole way of working on that basis. They took the
-        software development lifecycle (SDLC), the process software teams use
-        to plan, build, test and release code, and adapted it for analytics as
-        the <strong>analytics development lifecycle (ADLC)</strong>. The aim is to keep answering questions quickly as more
-        people rely on the results. An analyst should be able to find
-        another team&apos;s work, understand how it produced a figure and
-        judge whether the same definition fits a new question.
+        applying software engineering practices to analytics. Tristan Handy
+        later set out the whole way of working in{" "}
+        <a href="https://www.getdbt.com/resources/the-analytics-development-lifecycle">
+          The Analytics Development Lifecycle
+        </a>
+        . Its starting point is that analytical systems are software systems,
+        so they need the same discipline. It takes the software development
+        lifecycle (SDLC), the process software teams use to plan, build, test
+        and release code, and adapts it for analytics as the{" "}
+        <strong>analytics development lifecycle (ADLC)</strong>.
+      </p>
+      <LessonQuote
+        attribution="Tristan Handy"
+        work="The Analytics Development Lifecycle"
+        href="https://www.getdbt.com/resources/the-analytics-development-lifecycle"
+      >
+        Analytics is the practice of analyzing data to make truth claims.
+      </LessonQuote>
+      <p>
+        In our work, those claims shape services and spending, so people need
+        to be able to check them. The ADLC covers the whole system, not just
+        the SQL: the data coming in, the models, and the dashboards and
+        analyses built on them. It also rejects the usual trade-off between
+        moving fast and staying governed. Ad hoc spreadsheets are fast but
+        nobody can check them, and locked-down systems are safe but slow. The
+        aim is both.
       </p>
       <figure className="my-6 max-w-2xl">
         <div className="relative">
@@ -344,18 +362,28 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         </figcaption>
       </figure>
       <p>
-        The diagram is a loop because using data often reveals what needs
-        to change. An exploratory analysis can turn up a measure worth
-        tracking regularly. Analysts, engineers and the people making the
-        decision agree what it means, test it and make it available to
-        others. As fresh data arrives, the team monitors scheduled builds
-        and uses over 8,000 data tests across the project to catch errors
-        in the pipeline.
+        The loop has eight stages. Plan, develop, test and deploy are how a
+        change gets made. Operate, observe, discover and analyse are how
+        it&apos;s run and used. The two halves join because using data shows
+        what needs to change. An exploratory analysis turns up a measure worth
+        tracking every month, and at that point it re-enters the loop at plan.
+        The measure is agreed with the people who&apos;ll rely on it, built as
+        a model, tested and released for others to find.
       </p>
       <p>
-        When that feedback leads to a change, the team updates the shared
-        dbt model. The analyses that use it pick up the revised definition
-        when they refresh.
+        In this project, operate and observe are the scheduled builds and the
+        8,000-plus data tests that catch errors as fresh data arrives. When
+        that feedback leads to a change, the team updates the shared model,
+        and every analysis that uses it picks up the revised definition when
+        it refreshes.
+      </p>
+      <p>
+        The paper also names three roles in the loop: engineers, who build
+        reusable data assets; analysts, who investigate and recommend; and
+        decision-makers, who act on the results. It treats these as roles
+        anyone can take on, not job titles, and argues they work best as
+        peers in one shared workflow instead of handing work over and
+        waiting.
       </p>
 
       <h2>Each shared model makes the next question quicker</h2>
