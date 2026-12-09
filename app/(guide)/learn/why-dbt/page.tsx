@@ -294,19 +294,18 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         follows a change through that process.
       </p>
       <p>
-        The middle stage is the part the team writes, reviews and tests
-        together. How that work goes round, from a question to a tested model
-        and back to new questions, has a name.
+        That middle stage is the part the team writes, reviews and tests
+        together.
       </p>
 
       <h2>The analytics development lifecycle</h2>
       <p>
-        Analytics work rarely ends with one answer. A figure raises a new
-        question, a stakeholder wants it every month, or another team wants
-        the same measure. dbt Labs calls the cycle that follows the{" "}
-        <strong>analytics development lifecycle (ADLC)</strong>: software
-        engineering&apos;s way of building, testing and releasing code,
-        applied to data. The aim is to answer questions quickly, even as more
+        Work in that stage doesn&apos;t run in a straight line. An answer
+        raises a new question, a stakeholder asks for the same figure every
+        month, or another team wants the same measure. dbt Labs describes this
+        loop as the <strong>analytics development lifecycle (ADLC)</strong>:
+        the way software teams plan, build, test and release code, applied to
+        analytics. The aim is to keep answering questions quickly as more
         people rely on the results. An analyst should be able to find
         another team&apos;s work, understand how it produced a figure and
         judge whether the same definition fits a new question.
