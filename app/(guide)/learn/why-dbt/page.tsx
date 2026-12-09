@@ -67,21 +67,22 @@ export default function Page() {
           someone else.
         </li>
         <li>
-          <strong>Scripts travel as copies.</strong> They go round as email
-          attachments and Teams messages, and everyone adds their own edits.
-          Soon there are five versions of the same query, and nobody knows
-          which one produced last month&apos;s figures.
+          <strong>Everyone works alone.</strong> Logic lives in personal
+          worksheets and scripts, shared as email attachments or pasted into
+          Teams, where everyone adds their own edits. Soon there are five
+          versions of the same query, nobody knows which one produced last
+          month&apos;s figures, and the work leaves when its author does.
         </li>
       </ul>
       <p>
         Each script was probably a reasonable answer to a real request. The
-        cost builds up across them. The same cleaning, lookups and hard-won
-        fixes get worked out again for every new request. When an analyst
-        finally discovers why a figure looked wrong, that insight stays in
-        their copy, and the next person works it out again from scratch. Two
-        reports that should agree give different numbers, and someone spends
-        days reconciling them before anyone trusts either. When an analyst
-        leaves, what they learned about the data leaves with them.
+        cost is in the effort they repeat. Across the team, a lot of energy
+        goes into applying the same tweaks and transformations to the same
+        datasets: picking the latest SUS records, mapping the same POD groups,
+        working round the same quirks. When an analyst works out why a figure
+        looked wrong, that fix stays in their copy, and the next person works
+        it out again. Nobody can build on what a colleague has already done,
+        so every new question starts from the beginning.
       </p>
       <p>
         None of these is really a SQL problem. They&apos;re problems of many people
@@ -293,22 +294,49 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         follows a change through that process.
       </p>
       <p>
-        The middle stage is the part the team writes, reviews and tests
-        together. How that work goes round, from a question to a tested model
-        and back to new questions, has a name.
+        That middle stage is the part the team writes, reviews and tests
+        together.
       </p>
 
       <h2>The analytics development lifecycle</h2>
       <p>
-        Analytics work rarely ends with one answer. A figure raises a new
-        question, a stakeholder wants it every month, or another team wants
-        the same measure. dbt Labs calls the cycle that follows the{" "}
-        <strong>analytics development lifecycle (ADLC)</strong>: software
-        engineering&apos;s way of building, testing and releasing code,
-        applied to data. The aim is to answer questions quickly, even as more
-        people rely on the results. An analyst should be able to find
-        another team&apos;s work, understand how it produced a figure and
-        judge whether the same definition fits a new question.
+        dbt was built to solve the problems at the top of this page by
+        applying software engineering practices to analytics. Tristan Handy
+        later set out the whole way of working in{" "}
+        <a href="https://www.getdbt.com/resources/the-analytics-development-lifecycle">
+          The Analytics Development Lifecycle
+        </a>
+        . It takes the software development lifecycle (SDLC), the process
+        software teams use to plan, build, test and release code, and adapts
+        it for analytics as the{" "}
+        <strong>analytics development lifecycle (ADLC)</strong>.
+      </p>
+      <LessonQuote
+        attribution="Tristan Handy"
+        work="The Analytics Development Lifecycle"
+        href="https://www.getdbt.com/resources/the-analytics-development-lifecycle"
+      >
+        The ADLC is heavily informed by a single guiding principle: analytical
+        systems are software systems.
+      </LessonQuote>
+      <p>
+        Like software, our models are built from code that depends on other
+        code, and people rely on what they produce: here, decisions about
+        services and spending. So they need the same discipline. The ADLC covers the whole system, not just
+        the SQL: the data coming in, the models, and the dashboards and
+        analyses built on them. It also rejects the usual trade-off between
+        moving fast and staying governed. A spreadsheet is fast the first
+        time. Every refresh after that means repeating the same manual steps,
+        and nobody can easily see how a figure was made. The same goes for any
+        output built by hand, such as a chart pasted into a slide deck or a
+        query re-run and copied out. NHS England&apos;s guidance on{" "}
+        <a href="https://nhsdigital.github.io/rap-community-of-practice/introduction_to_RAP/what_is_RAP/">
+          Reproducible Analytical Pipelines (RAP)
+        </a>{" "}
+        puts it plainly: &quot;Anything that you do manually is time
+        consuming, costly and prone to human error.&quot; RAP and the ADLC
+        reach the same answer: use software engineering practices so analysis
+        can be reproduced, reviewed and built on.
       </p>
       <figure className="my-6 max-w-2xl">
         <div className="relative">
@@ -344,18 +372,83 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         </figcaption>
       </figure>
       <p>
-        The diagram is a loop because using data often reveals what needs
-        to change. An exploratory analysis can turn up a measure worth
-        tracking regularly. Analysts, engineers and the people making the
-        decision agree what it means, test it and make it available to
-        others. As fresh data arrives, the team monitors scheduled builds
-        and uses over 8,000 data tests across the project to catch errors
-        in the pipeline.
+        The loop has eight stages. Plan, develop, test and deploy are how a
+        change gets made. Operate, observe, discover and analyse are how
+        it&apos;s run and used. Each has a home in this project, and most have
+        a chapter of this guide:
+      </p>
+      <ul>
+        <li>
+          <strong>Plan.</strong> Agree the question, the definition and who
+          owns it before building. See{" "}
+          <Link href="/learn/model-design">Designing models</Link>.
+        </li>
+        <li>
+          <strong>Develop.</strong> Write the change as code on a branch,
+          following shared conventions, and open a pull request. See{" "}
+          <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>.
+        </li>
+        <li>
+          <strong>Test.</strong> Data tests and automated checks catch problems
+          before the change reaches anyone who relies on it. See{" "}
+          <Link href="/learn/tests-and-docs">Tests &amp; documentation</Link>.
+        </li>
+        <li>
+          <strong>Deploy.</strong> Merging to <code>main</code> releases the
+          reviewed change automatically. See{" "}
+          <Link href="/learn/merge-to-production">From merge to production</Link>.
+        </li>
+        <li>
+          <strong>Operate.</strong> Scheduled builds in GitHub Actions keep the
+          models up to date, and the team recovers when one fails.
+        </li>
+        <li>
+          <strong>Observe.</strong> Run history and test results catch errors
+          before users do. See{" "}
+          <Link href="/learn/observing-production">Observing production</Link>.
+        </li>
+        <li>
+          <strong>Discover.</strong> Consistent names say what a model is
+          before you open it, and the open-source project lets anyone, or an
+          AI tool, search what already exists. See{" "}
+          <Link href="/learn/model-naming">Reading model names</Link>.
+        </li>
+        <li>
+          <strong>Analyse.</strong> Query the marts to answer questions. See{" "}
+          <Link href="/learn/analytical-tables">Understanding analytical tables</Link>.
+        </li>
+      </ul>
+      <p>
+        Each stage is a chance to catch a mistake before it reaches someone who
+        relies on the figures. Skip planning and you build the wrong
+        definition. Skip testing and the first sign of a broken join is a
+        dashboard that looks wrong. Skip discovery and you build a second
+        version of something that already exists. The cost of a mistake grows
+        the later in the loop it&apos;s found.
       </p>
       <p>
-        When that feedback leads to a change, the team updates the shared
-        dbt model. The analyses that use it pick up the revised definition
-        when they refresh.
+        The two halves join because using data shows what needs to change. An exploratory analysis turns up a measure worth
+        tracking every month, and at that point it re-enters the loop at plan.
+        The measure is agreed with the people who&apos;ll rely on it, built as
+        a model, tested and released for others to find.
+      </p>
+      <p>
+        When feedback from users leads to a change, the team updates the
+        shared model, and every analysis that uses it picks up the revised
+        definition when it refreshes. The project&apos;s 8,000-plus data tests
+        make that safe: they check that the change hasn&apos;t broken anything
+        else that depends on the model.
+      </p>
+      <p>
+        The paper also names three roles in the loop: engineers, who build
+        reusable data assets; analysts, who investigate and recommend; and
+        decision-makers, who act on the results. It treats these as roles
+        anyone can take on, not job titles, and argues they work best as
+        peers in one shared workflow instead of handing work over and
+        waiting. The best practitioners can wear all three hats: building the
+        model, analysing what it shows and knowing what decision it needs to
+        support. The best workflows enable as many people as possible to do
+        the same.
       </p>
 
       <h2>Each shared model makes the next question quicker</h2>
