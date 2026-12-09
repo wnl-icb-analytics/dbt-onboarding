@@ -325,9 +325,18 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         services and spending. So they need the same discipline. The ADLC covers the whole system, not just
         the SQL: the data coming in, the models, and the dashboards and
         analyses built on them. It also rejects the usual trade-off between
-        moving fast and staying governed. Ad hoc spreadsheets are fast but
-        nobody can check them, and locked-down systems are safe but slow. The
-        aim is both.
+        moving fast and staying governed. A spreadsheet is fast the first
+        time. Every refresh after that means repeating the same manual steps,
+        and nobody can easily see how a figure was made. The same goes for any
+        output built by hand, such as a chart pasted into a slide deck or a
+        query re-run and copied out. NHS England&apos;s guidance on{" "}
+        <a href="https://nhsdigital.github.io/rap-community-of-practice/introduction_to_RAP/what_is_RAP/">
+          Reproducible Analytical Pipelines (RAP)
+        </a>{" "}
+        puts it plainly: &quot;Anything that you do manually is time
+        consuming, costly and prone to human error.&quot; RAP and the ADLC
+        reach the same answer: use software engineering practices so analysis
+        can be reproduced, reviewed and built on.
       </p>
       <figure className="my-6 max-w-2xl">
         <div className="relative">
