@@ -306,7 +306,7 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         <a href="https://www.getdbt.com/resources/the-analytics-development-lifecycle">
           The Analytics Development Lifecycle
         </a>
-        . Its starting point is that analytical systems are software systems,
+        . Its premise is that analytical systems are software systems,
         so they need the same discipline. It takes the software development
         lifecycle (SDLC), the process software teams use to plan, build, test
         and release code, and adapts it for analytics as the{" "}
