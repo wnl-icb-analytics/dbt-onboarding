@@ -364,18 +364,98 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
       <p>
         The loop has eight stages. Plan, develop, test and deploy are how a
         change gets made. Operate, observe, discover and analyse are how
-        it&apos;s run and used. The two halves join because using data shows
-        what needs to change. An exploratory analysis turns up a measure worth
+        it&apos;s run and used. Each has a home in this project, and most have
+        a chapter of this guide:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>What it means</th>
+            <th>Where it happens here</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Plan</td>
+            <td>Agree the question, the definition and who owns it before building</td>
+            <td>
+              <Link href="/learn/model-design">Designing models</Link>
+            </td>
+          </tr>
+          <tr>
+            <td>Develop</td>
+            <td>Write the change as code, following shared conventions</td>
+            <td>
+              A branch and a pull request:{" "}
+              <Link href="/learn/git-and-prs">Git &amp; pull requests</Link>
+            </td>
+          </tr>
+          <tr>
+            <td>Test</td>
+            <td>Check the change before it reaches anyone who relies on it</td>
+            <td>
+              Data tests and automated checks:{" "}
+              <Link href="/learn/tests-and-docs">Tests &amp; documentation</Link>
+            </td>
+          </tr>
+          <tr>
+            <td>Deploy</td>
+            <td>Release the change automatically once it&apos;s reviewed</td>
+            <td>
+              Merging to <code>main</code>:{" "}
+              <Link href="/learn/merge-to-production">From merge to production</Link>
+            </td>
+          </tr>
+          <tr>
+            <td>Operate</td>
+            <td>Keep the system running, and recover when something fails</td>
+            <td>Scheduled builds in GitHub Actions</td>
+          </tr>
+          <tr>
+            <td>Observe</td>
+            <td>Watch production and catch errors before users do</td>
+            <td>
+              Run history and test results:{" "}
+              <Link href="/learn/observing-production">Observing production</Link>
+            </td>
+          </tr>
+          <tr>
+            <td>Discover</td>
+            <td>Find what already exists, without asking a gatekeeper</td>
+            <td>
+              The <Link href="/models">model docs</Link>:{" "}
+              <Link href="/learn/finding-models">Finding and reusing models</Link>
+            </td>
+          </tr>
+          <tr>
+            <td>Analyse</td>
+            <td>Use the data to answer questions</td>
+            <td>
+              Querying marts:{" "}
+              <Link href="/learn/analytical-tables">Understanding analytical tables</Link>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Each stage is a chance to catch a mistake before it reaches someone who
+        relies on the figures. Skip planning and you build the wrong
+        definition. Skip testing and the first sign of a broken join is a
+        dashboard that looks wrong. Skip discovery and you build a second
+        version of something that already exists. The cost of a mistake grows
+        the later in the loop it&apos;s found.
+      </p>
+      <p>
+        The two halves join because using data shows what needs to change. An exploratory analysis turns up a measure worth
         tracking every month, and at that point it re-enters the loop at plan.
         The measure is agreed with the people who&apos;ll rely on it, built as
         a model, tested and released for others to find.
       </p>
       <p>
-        In this project, operate and observe are the scheduled builds and the
-        8,000-plus data tests that catch errors as fresh data arrives. When
-        that feedback leads to a change, the team updates the shared model,
-        and every analysis that uses it picks up the revised definition when
-        it refreshes.
+        When feedback from the 8,000-plus data tests or from users leads to a
+        change, the team updates the shared model, and every analysis that
+        uses it picks up the revised definition when it refreshes.
       </p>
       <p>
         The paper also names three roles in the loop: engineers, who build
