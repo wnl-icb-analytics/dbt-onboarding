@@ -67,10 +67,11 @@ export default function Page() {
           someone else.
         </li>
         <li>
-          <strong>Scripts travel as copies.</strong> They go round as email
-          attachments and Teams messages, and everyone adds their own edits.
-          Soon there are five versions of the same query, and nobody knows
-          which one produced last month&apos;s figures.
+          <strong>Everyone works alone.</strong> Logic lives in personal
+          worksheets and scripts, shared as email attachments or pasted into
+          Teams, where everyone adds their own edits. Soon there are five
+          versions of the same query, nobody knows which one produced last
+          month&apos;s figures, and the work leaves when its author does.
         </li>
       </ul>
       <p>
