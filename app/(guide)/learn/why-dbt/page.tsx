@@ -408,8 +408,11 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
           <Link href="/learn/observing-production">Observing production</Link>.
         </li>
         <li>
-          <strong>Discover.</strong> The <Link href="/models">model docs</Link>{" "}
-          let anyone find what already exists, without asking a gatekeeper. See{" "}
+          <strong>Discover.</strong> Model names follow one grammar, so a
+          name tells you a model&apos;s layer, subject and grain before you
+          open it. The project is open source, so anyone, or an AI tool, can
+          search the whole thing to find what already exists. See{" "}
+          <Link href="/learn/model-naming">Reading model names</Link> and{" "}
           <Link href="/learn/finding-models">Finding and reusing models</Link>.
         </li>
         <li>
