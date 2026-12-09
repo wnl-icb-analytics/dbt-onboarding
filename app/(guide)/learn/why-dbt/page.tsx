@@ -447,8 +447,8 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         peers in one shared workflow instead of handing work over and
         waiting. The best practitioners can wear all three hats: building the
         model, analysing what it shows and knowing what decision it needs to
-        support. The best workflows let as many people as possible do the
-        same.
+        support. The best workflows enable as many people as possible to do
+        the same.
       </p>
 
       <h2>Each shared model makes the next question quicker</h2>
