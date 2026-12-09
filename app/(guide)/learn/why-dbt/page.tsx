@@ -300,12 +300,12 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
 
       <h2>The analytics development lifecycle</h2>
       <p>
-        Work in that stage doesn&apos;t run in a straight line. An answer
-        raises a new question, a stakeholder asks for the same figure every
-        month, or another team wants the same measure. dbt Labs describes this
-        loop as the <strong>analytics development lifecycle (ADLC)</strong>:
-        the way software teams plan, build, test and release code, applied to
-        analytics. The aim is to keep answering questions quickly as more
+        dbt was built to solve the problems at the top of this page by
+        applying software engineering practices to analytics. dbt Labs has
+        since set out a whole way of working on that basis. They took the
+        software development lifecycle (SDLC), the process software teams use
+        to plan, build, test and release code, and adapted it for analytics as
+        the <strong>analytics development lifecycle (ADLC)</strong>. The aim is to keep answering questions quickly as more
         people rely on the results. An analyst should be able to find
         another team&apos;s work, understand how it produced a figure and
         judge whether the same definition fits a new question.
