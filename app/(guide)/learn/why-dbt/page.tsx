@@ -447,7 +447,9 @@ create or replace table DEV__STAGING.SUS.STG_SUS_APC_SPELL as (
         decision-makers, who act on the results. It treats these as roles
         anyone can take on, not job titles, and argues they work best as
         peers in one shared workflow instead of handing work over and
-        waiting.
+        waiting. The best practitioners can wear all three hats: building the
+        model, analysing what it shows and knowing what decision it needs to
+        support.
       </p>
 
       <h2>Each shared model makes the next question quicker</h2>
