@@ -257,11 +257,14 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        Without the layers, the asymmetry works against you. In one query,
-        every fast change passes through the slow definition, so everything
-        moves at the pace of the fastest part. Either each dashboard tweak gets
-        the review a clinical definition deserves, which is slow, or it gets the
-        review a dashboard tweak deserves, which is risky.
+        Without the layers, the asymmetry works against you. Put everything
+        in one query and the whole file has to be reopened whenever any part of
+        it changes. The register logic only needs revisiting about once a year,
+        but it gets opened every time the dashboard changes, a code list
+        updates or a prescribing measure is revised. Each visit is a chance to
+        break it and a reason to check the clinical definition again. Separate
+        the parts and each file is opened only as often as its own part
+        changes.
       </p>
       <p>
         If everything changed at the same speed, separating it would buy much
